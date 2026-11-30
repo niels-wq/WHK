@@ -27,6 +27,7 @@ const FROM_EMAIL        = process.env.FROM_EMAIL        || 'noreply@werkhervatti
 const ARTICLES_DIR      = path.join(__dirname, 'content', 'articles');
 const leadGuard         = require('./lib/lead-guard');
 const spamGuard         = require('./lib/spam-guard');
+const markTestLead      = require('./lib/mark-test-lead');
 const routeHtml         = require('./lib/route-html');
 const blogImages        = require('./lib/blog-images');
 const securityHeaders   = require('./lib/security-headers');
@@ -77,8 +78,13 @@ app.use((req, res, next) => {
 const emailReady = !!RESEND_API_KEY;
 console.log(emailReady ? `E-mail geconfigureerd via Resend → ${NOTIFICATION_EMAIL}` : 'E-mail niet geconfigureerd — stel RESEND_API_KEY in als Railway variabele.');
 
+function resendApiKey() {
+  return process.env.RESEND_API_KEY || '';
+}
+
 function sendResendEmail(to, subject, html) {
   return new Promise(function(resolve, reject) {
+    const key = resendApiKey();
     const body = JSON.stringify({
       from: `werkhervattingskas.nl <${FROM_EMAIL}>`,
       to: [to],
@@ -90,7 +96,7 @@ function sendResendEmail(to, subject, html) {
       path: '/emails',
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(body)
       }
@@ -109,7 +115,7 @@ function sendResendEmail(to, subject, html) {
 }
 
 async function sendLeadEmail(lead) {
-  if (!emailReady) return;
+  if (!resendApiKey()) return;
   const bronLabels = {
     'calculator':            'WHK-calculator op de homepage',
     'terugbel-modal':        'Terugbelformulier (modal)',
@@ -467,8 +473,13 @@ function findSeedPostMeta(html, slug) {
 }
 
 // ================================================================
-// LEAD NOTIFICATIE — naam + (telefoon of e-mail); test/spam niet naar info@
+// LEAD NOTIFICATIE — naam + geldig e-mailadres of telefoonnummer.
+// Test en spam worden opgeslagen, maar niet naar info@ gemaild.
 // ================================================================
+function leadBody(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return raw;
+}
 async function persistLead(body) {
   const classified = leadGuard.classify(body || {});
   if (!classified.ok) {
@@ -515,9 +526,17 @@ async function persistLead(body) {
 }
 async function handleLeadPost(req, res) {
   try {
-    const verdict = spamGuard.evaluate({ body: req.body || {}, ip: spamGuard.clientIp(req) });
+    const body = leadBody(req.body);
+    // Contact vóór opslag, vóór Resend en vóór het stille spam-antwoord.
+    // Een lege of onvolledige body is 400. Honeypot, tijdstempel en
+    // rate limit blijven daarna gelden voor een volledige aanvraag.
+    const classified = leadGuard.classify(body);
+    if (!classified.ok) {
+      return res.status(400).json({ error: classified.error });
+    }
+    const verdict = spamGuard.evaluate({ body: body, ip: spamGuard.clientIp(req) });
     if (verdict.spam) return res.status(200).json(silentLeadOk());
-    const out = await persistLead(req.body || {});
+    const out = await persistLead(body);
     res.status(out.http).json(out.body);
   } catch (e) {
     console.error('Lead notify fout:', e.message);
@@ -1110,10 +1129,29 @@ whkAdvies.register(app, { persistLead: persistLead, spamGuard: spamGuard });
 // Catch-all
 app.get('*', (req, res) => serveNotFound(res));
 
+function markKnownTestLead() {
+  if (!pool) return Promise.resolve();
+  return markTestLead.markStoredLead(pool).then(function (out) {
+    if (out && out.error) {
+      console.error('Testlead markeren mislukt.');
+      return;
+    }
+    if (!out || !out.found) {
+      console.log('Testlead ' + markTestLead.LEAD_ID + ' staat niet in de database. Niets gewijzigd.');
+      return;
+    }
+    if (out.changed) console.log('Testlead ' + markTestLead.LEAD_ID + ' gemarkeerd als test.');
+    else console.log('Testlead ' + markTestLead.LEAD_ID + ' gevonden. Status niet gewijzigd.');
+  }).catch(function () {
+    console.error('Testlead markeren mislukt.');
+  });
+}
+
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`werkhervattingskas.nl v3.0 op poort ${PORT} | ${SITE_URL}`);
     console.log(`E-mail: ${emailReady ? 'ACTIEF via Resend' : 'NIET geconfigureerd'}`);
+    markKnownTestLead();
   });
 }
 
