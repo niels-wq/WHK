@@ -29,6 +29,8 @@ Naar de toekomst krijgen deze personen wel een nieuwe vaststelling van hun uitke
 
 De stijging van het gemiddelde van 0,96% in 2026 naar 1,07% in 2027 komt volgens het UWV vooral door een hoger uitkeringsvolume, niet door deze vergoeding. De percentages zelf staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Jouw percentage blijft de toerekening op de beschikking: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
 
+Een later besluit, van 17 november 2026, gaat over kwijtgescholden WIA-voorschotten. Ook dat wijzigt deze percentages niet. Uitleg: [WIA-voorschotten en de Whk-premie](/blog/wia-voorschotten-overheveling-whk-2027).
+
 ## Wat is de tijdelijke 60-plusmaatregel?
 
 Van 1 oktober 2022 tot en met 31 december 2024 gold een vereenvoudigde WIA-claimbeoordeling voor mensen van 60 jaar en ouder. Sinds **1 september 2025** past het UWV dezelfde maatregel weer toe, voor twee jaar. In de nota loopt de maatregel tot **1 september 2027**.

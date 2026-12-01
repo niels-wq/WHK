@@ -18,6 +18,8 @@ De gedifferentieerde premie Werkhervattingskas bestaat uit twee delen: WGA voor 
 
 Bron: [Whk-premie, UWV](https://www.uwv.nl/nl/premies-bedragen/whk-premie), het [overzicht gedifferentieerde premies WGA en Ziektewet 2027 (UWV, pdf)](https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf) en het [Besluit gedifferentieerde premie Werkhervattingskas 2027](https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html) (Staatscourant 2026, 24832). De regeling staat ook op [wetten.nl, BWBR0052949](https://wetten.overheid.nl/BWBR0052949/2027-01-01).
 
+Een besluit van 17 november 2026 schuift kwijtgescholden WIA-voorschotten van het Aof naar de Whk. Dat wijzigt deze percentages niet. Uitleg: [WIA-voorschotten en de Whk-premie](/blog/wia-voorschotten-overheveling-whk-2027).
+
 Een stijging van het gemiddelde betekent dat de landelijke basis duurder is. Het zegt niet dat jouw beschikking een fout bevat. De eenmalige WIA-vergoeding en de 60-plusmaatregel verklaren die stijging niet. Dat staat in [WIA-herstelactie en de 60-plusmaatregel](/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers). Wat de Whk in gewone taal is, staat in [Wat is de Werkhervattingskas?](/blog/wat-is-de-werkhervattingskas-en-waarom-stijgt-jouw-premie).
 
 ## Minimum, maximum en loonsomgrenzen

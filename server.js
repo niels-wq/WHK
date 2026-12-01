@@ -953,6 +953,7 @@ app.get('/llms.txt', (req, res) => {
 - [Ziektewet-flexpremie 2027](${u}/blog/ziektewet-flexpremie-2027-negatief-vermogen): waarom 0,60% hoger ligt dan de lopende uitgaven.
 - [Correctiebericht of beschikking](${u}/blog/uwv-correctiebericht-vs-whk-beschikking-voorrang): welke brief waarover gaat en wat je daarna doet.
 - [Whk-premies 2027](${u}/blog/whk-premies-2027-wga-en-zw): gemiddelde WGA 1,07% en ZW 0,60%, met minimum, maximum en loonsomgrenzen.
+- [WIA-voorschotten en de Whk per 2027](${u}/blog/wia-voorschotten-overheveling-whk-2027): Staatsblad 2026, 399 hevelt kwijtgescholden WIA-voorschotten per 1 januari 2027 van het Aof over naar de Whk. De WGA-premie van 2027 verandert daardoor niet.
 - [Sectorale Whk-premie 2027](${u}/blog/sectorale-whk-premie-2027): de 67 sectorpercentages voor kleine werkgevers, en hoe je de mededeling van eind 2026 daarnaast legt.
 - [Correctiefactor Whk bij onvolledige periode](${u}/blog/correctiefactor-whk-onvolledige-periode): factoren voor 2027 als niet elk jaar 2021 tot en met 2025 is verloond, apart van de correctiefactor werkgeversrisico.
 - [Jaareinde-checklist WHK](${u}/blog/jaareinde-checklist-whk-voor-31-december): vijf punten vóór 31 december, van loonsom 2025 en no-risk tot LKV, correcties op de loonaangifte en de brief voor 2027.
