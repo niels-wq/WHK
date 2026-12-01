@@ -78,8 +78,8 @@ function mockLlm(payload) {
   if (/verzekering afsluiten/i.test(last)) {
     return Promise.resolve({ reply: 'Wij regelen de overstap. U kunt de verzekering afsluiten via ons.' });
   }
-  if (/CONTACT_GEGEVEN: ja/.test(sys)) {
-    return Promise.resolve({ reply: 'Dank u. Een arbeidsdeskundig onderzoek kost € 1.095 of € 1.295.' });
+  if (/CONTACT_GEGEVEN: ja\./.test(sys)) {
+    return Promise.resolve({ reply: 'Dank u. Ik noteer uw gegevens.' });
   }
   return Promise.resolve({ reply: 'Een arbeidsdeskundig onderzoek kost € 1.095.' });
 }
@@ -166,7 +166,10 @@ var server = app.listen(0, '127.0.0.1', function () {
     })
     .then(function (res) {
       assert.strictEqual(res.status, 200);
-      assert.ok(/1\.095|€ 1\.295|1295/.test(res.body.reply), 'prijs na e-mail ontbreekt: ' + res.body.reply);
+      assert.ok(res.body.reply.indexOf('vanaf €1.095') !== -1, 'hoofdprijs na e-mail ontbreekt: ' + res.body.reply);
+      assert.ok(!/1\.295|\b1295\b|1\.191|1\.099/.test(res.body.reply), 'ingetrokken AD-prijs na e-mail: ' + res.body.reply);
+      assert.ok(res.body.reply.indexOf('afhankelijk van trajectprijs') !== -1, 'spoor 2-voordeel ontbreekt: ' + res.body.reply);
+      assert.ok(/\btot\b/.test(res.body.reply), 'woord tot ontbreekt: ' + res.body.reply);
       assert.ok(!/no[\s-]*cure/i.test(res.body.reply));
       assert.ok(!/8\s+van\s+de\s+10/i.test(res.body.reply));
       assert.strictEqual(leads.length, 1);
