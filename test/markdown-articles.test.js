@@ -65,6 +65,10 @@ var BACKLINKS = {
   'sectorale-whk-premie-2027': [
     'kleine-middelgrote-grote-werkgever-whk-2027.md',
     'whk-premies-2027-wga-en-zw.md'
+  ],
+  'wga-lasten-herbeoordeling-urenbeperking': [
+    'uwv-herbeoordeling-2026.md',
+    'bezwaar-maken-bij-het-uwv.md'
   ]
 };
 var REQUIRED_LINKS = [
@@ -275,6 +279,43 @@ files.forEach(function (file) {
     });
     assert.ok(parsed.body.indexOf('<tr><td>36</td>') === -1 && parsed.body.indexOf('<tr><td>37</td>') === -1, file + ' sectors 36 and 37 do not exist');
     assert.strictEqual((parsed.body.match(/<tr><td>\d+<\/td>/g) || []).length, 67, file + ' sector rows');
+  }
+  if (slug === 'wga-lasten-herbeoordeling-urenbeperking') {
+    assert.ok(parsed.meta.title.length >= 50 && parsed.meta.title.length <= 60, file + ' title length ' + parsed.meta.title.length);
+    assert.ok(parsed.meta.description.length >= 140 && parsed.meta.description.length <= 155, file + ' description length ' + parsed.meta.description.length);
+    assert.ok(parsed.meta.publishedAt === '2026-12-07', file + ' publishedAt');
+    assert.ok(parsed.meta.updatedAt === '2026-12-07', file + ' updatedAt');
+    assert.ok(parsed.body.indexOf('## Veelgestelde vragen') !== -1, file + ' FAQ heading');
+    assert.strictEqual((parsed.body.match(/^\*\*.+\?\*\*/gm) || []).length, 5, file + ' FAQ count');
+    assert.ok(parsed.body.indexOf('\u2014') === -1 && parsed.body.indexOf('\u2013') === -1, file + ' dashes');
+    assert.ok(!/no[\s-]*cure/i.test(parsed.body), file + ' no cure');
+    assert.ok(parsed.body.indexOf('47.000') === -1, file + ' 47.000');
+    assert.ok(parsed.body.indexOf('8 van de 10') === -1 && parsed.body.indexOf('8/10') === -1, file + ' 8 van de 10');
+    assert.ok(parsed.body.indexOf('erd-partneradvies') === -1, file + ' ERD sales link');
+    assert.ok(parsed.body.indexOf('€') === -1 && parsed.body.indexOf('1.095') === -1 && parsed.body.indexOf('1.599') === -1, file + ' prices');
+    assert.ok(parsed.body.indexOf('Gratis WHK-beschikking check') !== -1, file + ' soft CTA');
+    [
+      '43,24%', '25 uur per week', 'vijf uur per dag', '38,9 uur', '62%',
+      '24 maanden', '1 november 2026', '27 mei 2024', '10 augustus 2023',
+      '20%', '11 november 2026', '18 november 2026', '14 oktober 2026', '3 november 2026',
+      'ECLI:NL:CRVB:2026:1496', 'ECLI:NL:RBOBR:2026:7301',
+      'Standaard Duurbelastbaarheid in Arbeid', 'artikel 117b', 'artikel 115',
+      'https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:CRVB:2026:1496',
+      'https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBOBR:2026:7301',
+      'https://wetten.overheid.nl/BWBR0017745/2026-07-01/0',
+      'https://www.uwv.nl/nl/premies-bedragen/premie-wia-wao-wga',
+      'https://www.uwv.nl/nl/eigenrisicodrager/eigenrisicodrager-wga',
+      'https://werkhervattingskas.nl/tools/wia-calculator',
+      'https://werkhervattingskas.nl/tarieven',
+      'https://werkhervattingskas.nl/diensten/whk-controle',
+      'https://werkhervattingskas.nl/aanpak',
+      'https://werkhervattingskas.nl/beschikking-uitleg',
+      'https://werkhervattingskas.nl/faq',
+      '/blog/uwv-herbeoordeling-2026',
+      '/blog/bezwaar-maken-bij-het-uwv'
+    ].forEach(function (needle) {
+      assert.ok(parsed.body.indexOf(needle) !== -1, file + ' missing ' + needle);
+    });
   }
   if (slug === 'erd-2027-aanvragen-voor-2-oktober') {
     assert.ok(/verstreken|voorbij/i.test(parsed.body), file + ' should say the January 2027 deadline has passed');

@@ -57,6 +57,8 @@ Het formulier is de ingang, geen inhoudelijke toets of de situatie schrijnend is
 
 **Herbeoordeling** is een latere, nieuwe inschatting van de belastbaarheid. Die route past als het beeld is veranderd — niet als “te laat bezwaar”. In 2026 is de drempel extra hoog: zonder schrijnende situatie komt het UWV er vaak niet aan toe.
 
+Wat een onderzoek in bezwaar of een herbeoordeling op verzoek van de werkgever in twee uitspraken uit 2026 voor de uitkering deed, en waar een urenbeperking van 25 uur per week bleef staan, staat in [WGA-lasten beheersen: herbeoordeling en urenbeperking](/blog/wga-lasten-herbeoordeling-urenbeperking).
+
 Welke van de twee past, hangt af van de datum van het besluit, de medische ontwikkeling en wat je wilt bereiken. Dat is een gesprek over stukken, geen checklist.
 
 De WIA-herstelactie (te laag vastgesteld dagloon, eenmalige vergoeding) is een andere route dan een herbeoordeling. Wat die actie en de tijdelijke 60-plusmaatregel doen met de WGA-premie, staat in [WIA-herstelactie en de 60-plusmaatregel](/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers).
