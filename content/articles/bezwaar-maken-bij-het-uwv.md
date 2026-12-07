@@ -51,7 +51,7 @@ Een **bezwaarschrift UWV** is geen standaardbrief van internet. Het UWV beoordee
 
 **Herbeoordeling** is iets anders: een latere, nieuwe inschatting van de belastbaarheid. Die route past als het medische of arbeidskundige beeld is veranderd, of als de oorspronkelijke termijn allang voorbij is. Herbeoordeling is geen “te laat bezwaar” en geen automatische premieverlaging.
 
-In 2026 is die tweede route extra smal: het UWV doet herbeoordelingen vooral bij een **schrijnende situatie**. Zie [UWV herbeoordeling 2026: alleen schrijnende situaties](/blog/uwv-herbeoordeling-2026).
+In 2026 is die tweede route extra smal: het UWV doet herbeoordelingen vooral bij een **schrijnende situatie**. Zie [UWV herbeoordeling 2026: alleen schrijnende situaties](/blog/uwv-herbeoordeling-2026). Twee uitspraken uit 2026 laten zien wat zo'n route voor de uitkering deed, en waar de urenbeperking bleef staan: [WGA-lasten beheersen: herbeoordeling en urenbeperking](/blog/wga-lasten-herbeoordeling-urenbeperking).
 
 Welke van de twee past, hangt af van de datum van het besluit, de medische ontwikkeling en wat je wilt bereiken. Dat is een gesprek over stukken, geen checklist.
 
