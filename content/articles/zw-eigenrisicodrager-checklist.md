@@ -21,7 +21,7 @@ Het UWV noemt drie groepen waarvoor je eigenrisicodrager kunt zijn:
 
 Het UWV betaalt de Ziektewet in een aantal gevallen altijd zelf, ook als jij eigenrisicodrager bent. Dat geldt onder meer bij ziekte door zwangerschap, bevalling of orgaandonatie, bij de compensatieregeling voor oudere werknemers, en bij een no-riskpolis voor een langdurige ziekte of handicap. De uitkering die jij als eigenrisicodrager betaalt, is 70% van het dagloon.
 
-De publieke ZW-premie waarmee je vergelijkt, staat op de beschikking. Landelijke ijkpunten, inclusief het gemiddelde van 0,60% voor 2027, staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw) en op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
+De publieke ZW-premie waarmee je vergelijkt, staat op de beschikking. Landelijke ijkpunten, inclusief het gemiddelde van 0,60% voor 2027, staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027) en op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
 
 ## Voorwaarden vóór de aanvraag
 

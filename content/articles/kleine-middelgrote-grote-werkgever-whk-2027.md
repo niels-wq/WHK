@@ -3,11 +3,13 @@ title: Kleine, middelgrote of grote werkgever in de Whk 2027
 slug: kleine-middelgrote-grote-werkgever-whk-2027
 description: De grens klein/middelgroot is in 2027 €1.135.000, middelgroot/groot €4.540.000. Zo zie je of je sectorpremie, een mix of een individueel tarief betaalt.
 publishedAt: 2026-10-05
-updatedAt: 2026-10-05
+updatedAt: 2026-12-08
 tags: WHK-basics, Premie, Sector & organisatie
 ---
 
 Voor de Whk-premie 2027 ben je een **kleine** werkgever bij een premieplichtige loonsom in 2025 tot en met **€1.135.000**, **middelgroot** daarboven tot en met **€4.540.000**, en **groot** boven €4.540.000. Klein betaalt de sectorpremie. Groot betaalt een individueel tarief. Middelgroot betaalt een mix van die twee. Dit zijn de grenzen uit het UWV-overzicht, geen inschatting van jouw percentage.
+
+De premiepercentages voor 2027 staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027).
 
 ## Welke loonsomgrenzen gelden in 2027?
 
@@ -19,7 +21,7 @@ Het UWV rekent voor 2027 met een gemiddeld premieplichtig loon van **€45.400**
 
 Voor premiejaar 2027 kijkt het UWV naar de loonsom van **2025** (twee jaar eerder) en naar het gemiddelde loon van alle werknemers in datzelfde jaar. Een loonsom die in de premiestelling 2026 net boven €1.082.500 of €4.330.000 zat, kan daardoor in 2027 in een lagere klasse vallen als de loonsom van 2025 niet is meegestegen. Dat is een controlepunt, geen automatische premiedaling. Wat de overgang in premiejaar 2026 betekent, staat in [groot of klein werkgever](/blog/grote-werkgever-grens-whk-impact).
 
-Bron: [Gedifferentieerde premies WGA en Ziektewet 2027 (UWV, pdf)](https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf), het [Besluit gedifferentieerde premie Werkhervattingskas 2027](https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html) (Staatscourant 2026, 24832) en [wetten.nl, BWBR0052949](https://wetten.overheid.nl/BWBR0052949/2027-01-01). De landelijke gemiddelden (WGA 1,07% en ZW 0,60%) staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Oudere jaren: [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
+Bron: [Gedifferentieerde premies WGA en Ziektewet 2027 (UWV, pdf)](https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf), het [Besluit gedifferentieerde premie Werkhervattingskas 2027](https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html) (Staatscourant 2026, 24832) en [wetten.nl, BWBR0052949](https://wetten.overheid.nl/BWBR0052949/2027-01-01). De premiepercentages staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Oudere jaren: [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
 
 ## Wat betaalt klein, middelgroot of groot?
 

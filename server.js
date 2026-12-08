@@ -326,6 +326,16 @@ function silentLeadOk() {
 // Additive to the existing SEED_POSTS (in HTML) and admin CMS (/api/posts).
 // On slug conflict, database/CMS posts win.
 // ================================================================
+// Eén doelpagina voor "Whk-premies 2027". De oude URL's redirecten 301
+// en blijven uit de sitemap, llms.txt en de postlijst.
+const PREMIE_2027_TARGET = '/blog/sectorale-whk-premie-2027';
+const PREMIE_2027_REDIRECTS = {
+  'whk-premies-2027-wga-en-zw': PREMIE_2027_TARGET,
+  'whk-premie-verwachtingen-2027': PREMIE_2027_TARGET
+};
+function isRetiredPremieSlug(slug) {
+  return Object.prototype.hasOwnProperty.call(PREMIE_2027_REDIRECTS, slug);
+}
 function inlineMd(s) {
   return String(s || '')
     .replace(/\[([^\]]+)\]\((https?:[^)]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
@@ -413,6 +423,7 @@ function loadMarkdownArticles() {
     const parsed = parseFrontmatter(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8'));
     if (!parsed || !parsed.meta.title) return;
     const slug = parsed.meta.slug || file.replace(/\.md$/, '');
+    if (isRetiredPremieSlug(slug)) return;
     posts.push(blogImages.decoratePost({
       slug: slug,
       title: parsed.meta.title,
@@ -431,8 +442,8 @@ function loadMarkdownArticles() {
 }
 function mergePostSources(dbPosts) {
   const bySlug = new Map();
-  loadMarkdownArticles().forEach(function(p) { if (p.slug) bySlug.set(p.slug, p); });
-  (Array.isArray(dbPosts) ? dbPosts : []).forEach(function(p) { if (p && p.slug) bySlug.set(p.slug, p); });
+  loadMarkdownArticles().forEach(function(p) { if (p.slug && !isRetiredPremieSlug(p.slug)) bySlug.set(p.slug, p); });
+  (Array.isArray(dbPosts) ? dbPosts : []).forEach(function(p) { if (p && p.slug && !isRetiredPremieSlug(p.slug)) bySlug.set(p.slug, p); });
   return Array.from(bySlug.values());
 }
 function seedBlogLastmod(html, slug) {
@@ -850,6 +861,12 @@ function blogPageForSlug(slug, dbPosts) {
     post: post
   };
 }
+Object.keys(PREMIE_2027_REDIRECTS).forEach(function (slug) {
+  app.get('/blog/' + slug, function (req, res) {
+    res.redirect(301, PREMIE_2027_REDIRECTS[slug]);
+  });
+});
+
 app.get('/blog/:slug', async (req, res) => {
   const slug = req.params.slug;
   let dbPosts = [];
@@ -952,8 +969,7 @@ app.get('/llms.txt', (req, res) => {
 - [Loondoorbetaling bij ziekte](${u}/blog/loondoorbetaling-bij-ziekte-scenarios-mkb): de Kamerbrief van 8 september 2026 schetst scenario's. De plicht blijft 104 weken en minimaal 70%.
 - [Ziektewet-flexpremie 2027](${u}/blog/ziektewet-flexpremie-2027-negatief-vermogen): waarom 0,60% hoger ligt dan de lopende uitgaven.
 - [Correctiebericht of beschikking](${u}/blog/uwv-correctiebericht-vs-whk-beschikking-voorrang): welke brief waarover gaat en wat je daarna doet.
-- [Whk-premies 2027](${u}/blog/whk-premies-2027-wga-en-zw): gemiddelde WGA 1,07% en ZW 0,60%, met minimum, maximum en loonsomgrenzen.
-- [Sectorale Whk-premie 2027](${u}/blog/sectorale-whk-premie-2027): de 67 sectorpercentages voor kleine werkgevers, en hoe je de mededeling van eind 2026 daarnaast legt.
+- [Whk-premies 2027](${u}/blog/sectorale-whk-premie-2027): gemiddelde WGA 1,07% en Ziektewet-flex 0,60%, grenzen €1.135.000 en €4.540.000 (loonsom 2025), en de 67 sectorpercentages.
 - [Correctiefactor Whk bij onvolledige periode](${u}/blog/correctiefactor-whk-onvolledige-periode): factoren voor 2027 als niet elk jaar 2021 tot en met 2025 is verloond, apart van de correctiefactor werkgeversrisico.
 - [Jaareinde-checklist WHK](${u}/blog/jaareinde-checklist-whk-voor-31-december): vijf punten vóór 31 december, van loonsom 2025 en no-risk tot LKV, correcties op de loonaangifte en de brief voor 2027.
 - [LKV-deadlines](${u}/blog/lkv-deadlines-kalender-werkgever): kalender voor de voorlopige berekening, correcties en de definitieve beschikking.
@@ -1009,6 +1025,7 @@ app.get('/sitemap.xml', async (req, res) => {
     const html = getHtml();
     if (html) {
       extractSeedBlogSlugs(html).forEach(slug => {
+        if (isRetiredPremieSlug(slug)) return;
         addUrl(SITE_URL + '/blog/' + slug, 'yearly', '0.6', seedBlogLastmod(html, slug));
       });
     }

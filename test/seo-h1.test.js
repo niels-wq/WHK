@@ -74,13 +74,6 @@ var routes = [
     drop: ['home-view', 'blog-view', 'faq-view']
   },
   {
-    path: '/blog/whk-premies-2027-wga-en-zw',
-    title: 'Whk-premies 2027: WGA 1,07% en ZW 0,60% voor werkgevers | Werkhervattingskas.nl',
-    h1: 'Whk-premies 2027: WGA 1,07% en ZW 0,60% voor werkgevers',
-    keep: ['blogpost-view', '1,07%'],
-    drop: ['home-view', 'blog-view', 'faq-view']
-  },
-  {
     path: '/blog/lkv-deadlines-kalender-werkgever',
     title: 'LKV-deadlines: kalender voor werkgevers in het Wtl-jaar | Werkhervattingskas.nl',
     h1: 'LKV-deadlines: kalender voor werkgevers in het Wtl-jaar',
@@ -262,7 +255,7 @@ var server = app.listen(0, '127.0.0.1', function () {
     assert.ok(wiaFaq.indexOf('—') === -1 && wiaFaq.indexOf('–') === -1, 'wia faq dash');
     assert.ok(!/no cure/i.test(wiaFaq), 'wia faq no cure');
     assert.ok(wiaFaq.indexOf('47.000') === -1 && wiaFaq.indexOf('47000') === -1, 'wia faq amount');
-    ['/beschikking-uitleg', '/diensten/arbeidsdeskundig-onderzoek', '/faq', '/blog/whk-premies-2027-wga-en-zw'].forEach(function (href) {
+    ['/beschikking-uitleg', '/diensten/arbeidsdeskundig-onderzoek', '/faq', '/blog/sectorale-whk-premie-2027'].forEach(function (href) {
       assert.ok(wiaFaq.indexOf('href="' + href + '"') !== -1, 'wia faq missing ' + href);
     });
     assert.ok(wiaFaq.indexOf('€309,91') !== -1, 'wia faq maximumdagloon');

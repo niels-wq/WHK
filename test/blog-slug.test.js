@@ -8,7 +8,6 @@ var path = require('path');
 var APEX = 'https://werkhervattingskas.nl';
 var TITLE_SUFFIX = ' | Werkhervattingskas.nl';
 var NEW_BLOGS = [
-  'whk-premies-2027-wga-en-zw',
   'lkv-deadlines-kalender-werkgever',
   'zw-eigenrisicodrager-checklist',
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -155,10 +154,14 @@ function assertArticle(post, res) {
     assert.ok(res.body.indexOf('id="route-article-schema"') !== -1, url + ' BlogPosting schema');
     assert.ok(res.body.indexOf('"@type": "BlogPosting"') !== -1, url + ' BlogPosting type');
     assert.ok(res.body.indexOf('"name": "Niels Alderding"') !== -1, url + ' author');
+    var roundModified = post.slug === 'kleine-middelgrote-grote-werkgever-whk-2027' ? '2026-12-08' : '2026-10-05';
+    var roundLabel = post.slug === 'kleine-middelgrote-grote-werkgever-whk-2027'
+      ? 'Bijgewerkt op 8 december 2026'
+      : 'Bijgewerkt op 5 oktober 2026';
     assert.ok(res.body.indexOf('"datePublished": "2026-10-05"') !== -1, url + ' datePublished');
-    assert.ok(res.body.indexOf('"dateModified": "2026-10-05"') !== -1, url + ' dateModified');
+    assert.ok(res.body.indexOf('"dateModified": "' + roundModified + '"') !== -1, url + ' dateModified');
     assert.ok(res.body.indexOf('"@type": "FAQPage"') !== -1, url + ' FAQPage');
-    assert.ok(res.body.indexOf('Bijgewerkt op 5 oktober 2026') !== -1, url + ' updated date');
+    assert.ok(res.body.indexOf(roundLabel) !== -1, url + ' updated date');
     assert.ok(res.body.indexOf('https://www.werkhervattingskas.nl') === -1, url + ' www canonical');
   }
   if (JAAR_BLOGS.indexOf(post.slug) !== -1) {
@@ -260,10 +263,10 @@ function assertArticle(post, res) {
     assert.ok(res.body.indexOf('id="route-article-schema"') !== -1, url + ' BlogPosting schema');
     assert.ok(res.body.indexOf('"@type": "BlogPosting"') !== -1, url + ' BlogPosting type');
     assert.ok(res.body.indexOf('"datePublished": "2026-11-16"') !== -1, url + ' datePublished');
-    assert.ok(res.body.indexOf('"dateModified": "2026-11-16"') !== -1, url + ' dateModified');
+    assert.ok(res.body.indexOf('"dateModified": "2026-12-08"') !== -1, url + ' dateModified');
     assert.ok(res.body.indexOf('"@type": "FAQPage"') !== -1, url + ' FAQPage');
     assert.ok(res.body.indexOf('Gepubliceerd op 16 november 2026') !== -1, url + ' published date');
-    assert.ok(res.body.indexOf('Bijgewerkt op 16 november 2026') !== -1, url + ' updated date');
+    assert.ok(res.body.indexOf('Bijgewerkt op 8 december 2026') !== -1, url + ' updated date');
     assert.strictEqual((res.body.match(/<h1\b/gi) || []).length, 1, url + ' one h1');
     assert.ok(res.body.indexOf('https://www.werkhervattingskas.nl') === -1, url + ' www canonical');
     var bodyAt = res.body.indexOf('id="blogpost-body"');
@@ -280,7 +283,7 @@ function assertArticle(post, res) {
     var faqJson = res.body.slice(res.body.indexOf('{', faqStart), res.body.indexOf('</script>', faqStart));
     var faq = JSON.parse(faqJson);
     assert.strictEqual(faq['@type'], 'FAQPage', url + ' FAQ type');
-    assert.strictEqual(faq.mainEntity.length, 6, url + ' FAQ count');
+    assert.strictEqual(faq.mainEntity.length, 7, url + ' FAQ count');
     var visible = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     faq.mainEntity.forEach(function (item) {
       assert.ok(visible.indexOf(item.name) !== -1, url + ' visible question ' + item.name);

@@ -27,7 +27,7 @@ Het UWV zegt het in de premienota en in het [persbericht](https://www.uwv.nl/nl/
 
 Naar de toekomst krijgen deze personen wel een nieuwe vaststelling van hun uitkering. Die aanpassing hoort wél bij de WIA-lasten. In de nota Gedifferentieerde premies 2027 rekent het UWV daarvoor met een fictief scenario (uitbetaling van de vergoeding op 31 december 2026, dagloonverhogingen verwerkt op 1 januari 2027). Het effect op de gemiddelde WGA-premie is **+0,03 procentpunt**. Hetzelfde effect zat al in de premiestelling 2026. Ten opzichte van die premiestelling is dit dus geen extra verhoging of verlaging.
 
-De stijging van het gemiddelde van 0,96% in 2026 naar 1,07% in 2027 komt volgens het UWV vooral door een hoger uitkeringsvolume, niet door deze vergoeding. De percentages zelf staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Jouw percentage blijft de toerekening op de beschikking: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
+De stijging van het gemiddelde van 0,96% in 2026 naar 1,07% in 2027 komt volgens het UWV vooral door een hoger uitkeringsvolume, niet door deze vergoeding. De percentages zelf staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Jouw percentage blijft de toerekening op de beschikking: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
 
 ## Wat is de tijdelijke 60-plusmaatregel?
 
