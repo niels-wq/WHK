@@ -1,11 +1,15 @@
 ---
 title: Sectorale Whk-premie 2027: zo controleer je de brief
 slug: sectorale-whk-premie-2027
-description: Eind 2026 komt de mededeling met de sectorale Whk-premie voor 2027. Kleine werkgevers leggen WGA en ZW naast de 67 percentages uit het besluit.
+description: Whk-premies 2027: gemiddelde WGA-premie 1,07% en Ziektewet-flexpremie 0,60%. Grenzen €1.135.000 en €4.540.000 (loonsom 2025) en 67 sectorpercentages.
 publishedAt: 2026-11-16
-updatedAt: 2026-11-16
+updatedAt: 2026-12-08
 tags: Premie, WHK-basics, Sector & organisatie
 ---
+
+De gemiddelde WGA-premie voor 2027 is 1,07% en de gemiddelde Ziektewet-flexpremie is 0,60% (in 2026: 0,96% en 0,56%). De grens kleine/middelgrote werkgever is €1.135.000 en de grens middelgrote/grote werkgever is €4.540.000. Die grenzen horen bij de loonsom van 2025: 25 en 100 keer het gemiddelde premieplichtige loon van €45.400. Bron: [Whk-premie (UWV)](https://www.uwv.nl/nl/premies-bedragen/whk-premie) en [Staatscourant 2026, 24832](https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html).
+
+Dit zijn publieke ijkpunten, geen offerte en geen voorspelling van jouw percentage. Een stijging van het gemiddelde betekent dat de landelijke basis duurder is. Het zegt niet dat jouw beschikking een fout bevat. De eenmalige WIA-vergoeding en de 60-plusmaatregel verklaren die stijging niet. Dat staat in [WIA-herstelactie en de 60-plusmaatregel](/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers). Wat de Whk in gewone taal is, staat in [Wat is de Werkhervattingskas?](/blog/wat-is-de-werkhervattingskas-en-waarom-stijgt-jouw-premie).
 
 Een kleine werkgever betaalt in premiejaar 2027 de sectorale Whk-premie: het WGA-percentage en het Ziektewetpercentage van de sector waarin de Belastingdienst het bedrijf heeft ingedeeld. Dat zijn niet de landelijke gemiddelden van 1,07% WGA en 0,60% ZW. Eind 2026 stuurt de Belastingdienst een mededeling aan kleine werkgevers en een beschikking aan middelgrote en grote werkgevers. De percentages gelden vanaf 1 januari 2027.
 
@@ -15,7 +19,7 @@ Klopt het percentage bij het sectornummer op de brief? Doe de [Gratis WHK-beschi
 
 De sectorale Whk-premie is het premiepercentage van de sector, apart voor de WGA en apart voor de Ziektewet-flex. Voor een kleine werkgever is de gedifferentieerde premie gelijk aan die sectorale premie. Een eigen WGA-dossier verandert dat percentage niet.
 
-Het landelijk gemiddelde is een ander ijkpunt: 1,07% WGA en 0,60% ZW. Het gewogen gemiddelde van alle sectorale WGA-percentages stijgt met 0,12 procentpunt, van 0,97% in 2026 naar 1,09% in 2027. Het UWV telt dat op als een loonsomeffect van min 0,06 procentpunt, een lasteneffect van plus 0,17 procentpunt en plus 0,01 procentpunt voor een deel van de WGA-staartlasten. Van de 67 sectoren blijft de WGA-premie in 1 sector gelijk, daalt ze in 4 sectoren en stijgt ze in de overige. Het UWV noemt die sectoren in die alinea niet bij naam. De landelijke gemiddelden, het minimum en het maximum: [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw).
+Het gewogen gemiddelde van alle sectorale WGA-percentages stijgt met 0,12 procentpunt, van 0,97% in 2026 naar 1,09% in 2027. Het UWV telt dat op als een loonsomeffect van min 0,06 procentpunt, een lasteneffect van plus 0,17 procentpunt en plus 0,01 procentpunt voor een deel van de WGA-staartlasten. Van de 67 sectoren blijft de WGA-premie in 1 sector gelijk, daalt ze in 4 sectoren en stijgt ze in de overige. Het UWV noemt die sectoren in die alinea niet bij naam. Minimum en maximum van de individuele premie staan hieronder bij de uitersten.
 
 Bron: [Gedifferentieerde premies WGA en Ziektewet 2027 (UWV, pdf)](https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf), tabel 1.1, tabel 1.2 en paragraaf 1.2, en het [Besluit gedifferentieerde premie Werkhervattingskas 2027](https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html) (Staatscourant 2026, 24832).
 
@@ -142,7 +146,9 @@ Het besluit publiceert geen percentage per loonheffingennummer. Dat individuele 
 
 ## Veelgestelde vragen
 
-**Is 1,07% mijn sectorpremie?** Nee. 1,07% is het landelijk gemiddelde WGA-percentage voor 2027. 0,60% is het gemiddelde Ziektewetpercentage. De sectorale premie staat per sector in de bijlage. Het gewogen gemiddelde van die sectorale WGA-premies is 1,09%.
+**Is 1,07% mijn sectorpremie?** Nee. 1,07% is het landelijk gemiddelde WGA-percentage voor 2027. 0,60% is het gemiddelde Ziektewetpercentage. Jouw percentages staan op de mededeling of de beschikking van de Belastingdienst. De sectorale premie staat per sector in de bijlage. Het gewogen gemiddelde van die sectorale WGA-premies is 1,09%.
+
+**Waarom stijgt het gemiddelde als mijn verzuim gelijk blijft?** Omdat het UWV de premie jaarlijks herijkt op geraamde lasten en loonsom. Meestijgen met het gemiddelde is op zichzelf geen fout in jouw dossier.
 
 **Krijg ik als kleine werkgever een beschikking?** Nee. Kleine werkgevers krijgen een mededeling over de sectorale premie. Middelgrote en grote werkgevers krijgen een beschikking met hun individuele percentage. De premienota noemt eind 2026.
 

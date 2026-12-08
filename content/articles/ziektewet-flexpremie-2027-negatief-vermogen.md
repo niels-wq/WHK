@@ -11,7 +11,7 @@ De gemiddelde gedifferentieerde premie Ziektewet-flex voor 2027 is **0,60%** (20
 
 ## Wat dekt de Ziektewet-flexpremie?
 
-De gedifferentieerde Ziektewetpremie financiert de Ziektewet voor uitzendkrachten en voor werknemers die ziek uit dienst gaan (Ziektewet-flex), voor de volle duur van maximaal 104 weken. Bij een tijdelijk contract betaalt de werkgever het ziekengeld eerst tot de einddatum van het contract. Daarna betaalt het UWV door. Dit is een ander deel van de Whk dan de WGA voor dienstbetrekkingen. De twee gemiddelden staan naast elkaar in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw).
+De gedifferentieerde Ziektewetpremie financiert de Ziektewet voor uitzendkrachten en voor werknemers die ziek uit dienst gaan (Ziektewet-flex), voor de volle duur van maximaal 104 weken. Bij een tijdelijk contract betaalt de werkgever het ziekengeld eerst tot de einddatum van het contract. Daarna betaalt het UWV door. Dit is een ander deel van de Whk dan de WGA voor dienstbetrekkingen. De twee gemiddelden staan naast elkaar in [Whk-premies 2027](/blog/sectorale-whk-premie-2027).
 
 Bron: [Gedifferentieerde premies WGA en Ziektewet 2027 (UWV, pdf)](https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf) en de [premienota](https://www.uwv.nl/nl/publicaties/premienota/2026/wga-premie-en-ziektewet-premie-stijgen-in-2027).
 

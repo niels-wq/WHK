@@ -9,7 +9,6 @@ var NEW_SLUGS = [
   'no-riskpolis-7-checkpunten-voor-whk-beschikking',
   'whk-beschikking-lezen-in-10-minuten',
   'erd-2027-aanvragen-voor-2-oktober',
-  'whk-premies-2027-wga-en-zw',
   'lkv-deadlines-kalender-werkgever',
   'zw-eigenrisicodrager-checklist',
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -39,22 +38,21 @@ var PILLAR_SLUGS = [
 ];
 var BACKLINKS = {
   'kleine-middelgrote-grote-werkgever-whk-2027': [
-    'whk-premies-2027-wga-en-zw.md',
     'whk-beschikking-lezen-in-10-minuten.md'
   ],
   'wia-herstelactie-en-60-plusmaatregel-werkgevers': [
-    'whk-premies-2027-wga-en-zw.md',
+    'sectorale-whk-premie-2027.md',
     'uwv-herbeoordeling-2026.md'
   ],
   'ziektewet-flexpremie-2027-negatief-vermogen': [
-    'whk-premies-2027-wga-en-zw.md',
+    'sectorale-whk-premie-2027.md',
     'zw-eigenrisicodrager-checklist.md'
   ],
   'loondoorbetaling-bij-ziekte-scenarios-mkb': [
     'uwv-herbeoordeling-2026.md'
   ],
   'correctiefactor-whk-onvolledige-periode': [
-    'whk-premies-2027-wga-en-zw.md',
+    'sectorale-whk-premie-2027.md',
     'whk-premieverhoging-na-een-wga-instroom-rekenvoorbeeld-mkb.md'
   ],
   'jaareinde-checklist-whk-voor-31-december': [
@@ -63,8 +61,7 @@ var BACKLINKS = {
     'whk-beschikking-lezen-in-10-minuten.md'
   ],
   'sectorale-whk-premie-2027': [
-    'kleine-middelgrote-grote-werkgever-whk-2027.md',
-    'whk-premies-2027-wga-en-zw.md'
+    'kleine-middelgrote-grote-werkgever-whk-2027.md'
   ]
 };
 var REQUIRED_LINKS = [
@@ -136,9 +133,8 @@ files.forEach(function (file) {
       '/blog/lkv-deadlines-kalender-werkgever',
       '/blog/whk-beschikking-controleren-fouten-loonsom',
       '/blog/no-risk-polis-check-stappenplan-2026',
-      '/blog/whk-premie-verwachtingen-2027',
+      '/blog/sectorale-whk-premie-2027',
       '/blog/correctiefactor-whk-onvolledige-periode',
-      '/blog/whk-premies-2027-wga-en-zw',
       '/blog/kleine-middelgrote-grote-werkgever-whk-2027',
       '/blog/bezwaar-maken-bij-het-uwv'
     ].forEach(function (href) {
@@ -178,7 +174,8 @@ files.forEach(function (file) {
     assert.ok(parsed.meta.title.length >= 50 && parsed.meta.title.length <= 60, file + ' title length ' + parsed.meta.title.length);
     assert.ok(parsed.meta.description.length >= 140 && parsed.meta.description.length <= 155, file + ' description length ' + parsed.meta.description.length);
     assert.ok(parsed.meta.publishedAt === '2026-10-05', file + ' publishedAt');
-    assert.ok(parsed.meta.updatedAt === '2026-10-05', file + ' updatedAt');
+    var roundUpdated = slug === 'kleine-middelgrote-grote-werkgever-whk-2027' ? '2026-12-08' : '2026-10-05';
+    assert.ok(parsed.meta.updatedAt === roundUpdated, file + ' updatedAt');
     assert.ok(parsed.body.indexOf('## Veelgestelde vragen') !== -1, file + ' missing FAQ heading');
     assert.ok((parsed.body.match(/^\*\*.+\?\*\*/gm) || []).length >= 3, file + ' FAQ questions');
     var internal = [
@@ -241,9 +238,9 @@ files.forEach(function (file) {
   if (slug === 'sectorale-whk-premie-2027') {
     assert.ok(parsed.meta.description.length >= 140 && parsed.meta.description.length <= 155, file + ' description length ' + parsed.meta.description.length);
     assert.ok(parsed.meta.publishedAt === '2026-11-16', file + ' publishedAt');
-    assert.ok(parsed.meta.updatedAt === '2026-11-16', file + ' updatedAt');
+    assert.ok(parsed.meta.updatedAt === '2026-12-08', file + ' updatedAt');
     assert.ok(parsed.body.indexOf('## Veelgestelde vragen') !== -1, file + ' FAQ heading');
-    assert.strictEqual((parsed.body.match(/^\*\*.+\?\*\*/gm) || []).length, 6, file + ' FAQ count');
+    assert.strictEqual((parsed.body.match(/^\*\*.+\?\*\*/gm) || []).length, 7, file + ' FAQ count');
     assert.ok(parsed.body.indexOf('\u2014') === -1 && parsed.body.indexOf('\u2013') === -1, file + ' dashes');
     assert.ok(!/no[\s-]*cure/i.test(parsed.body), file + ' no cure');
     assert.ok(parsed.body.indexOf('47.000') === -1, file + ' 47.000');
@@ -258,6 +255,7 @@ files.forEach(function (file) {
       '€1.135.000', '€4.540.000', '€45.400',
       '23 juni 2026', '15 juli 2026', '1 januari 2027', '9 november 2026',
       '67 sector',
+      'https://www.uwv.nl/nl/premies-bedragen/whk-premie',
       'https://www.uwv.nl/assets-kai/files/e465c57e-dd6a-447a-8feb-bee3c9a41575/gedifferentieerde-premies-wga-en-ziektewet-2027.pdf',
       'https://zoek.officielebekendmakingen.nl/stcrt-2026-24832.html',
       'https://wetten.overheid.nl/BWBR0052949/2027-01-01',
@@ -267,7 +265,7 @@ files.forEach(function (file) {
       'https://werkhervattingskas.nl/beschikking-uitleg',
       'https://werkhervattingskas.nl/faq',
       '/blog/bezwaar-maken-bij-het-uwv',
-      '/blog/whk-premies-2027-wga-en-zw',
+      '/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers',
       '/blog/kleine-middelgrote-grote-werkgever-whk-2027',
       '/blog/correctiefactor-whk-onvolledige-periode'
     ].forEach(function (needle) {
