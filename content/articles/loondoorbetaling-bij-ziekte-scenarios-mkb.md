@@ -52,7 +52,7 @@ De orde van grootte van een uitkering ná een eventuele WIA-beoordeling reken je
 
 ## Wat check je zolang de wet niet wijzigt?
 
-De loondoorbetaling, de wachttijd van 104 weken en de loonsanctie van maximaal 52 weken blijven de regels waar je het dossier op inricht. Een scenario is geen vrijstelling.
+De loondoorbetaling, de wachttijd van 104 weken en de loonsanctie van maximaal 52 weken blijven de regels waar je het dossier op inricht. Een scenario is geen vrijstelling. Of een nieuwe ziekmelding na hervatting opnieuw 104 weken loondoorbetaling start, is een andere vraag. Dat hangt af van volledige hervatting van het eigen werk en van een onderbreking van minder dan vier weken: [hervatting eigen werk en loondoorbetaling](/blog/hervatting-eigen-werk-loondoorbetaling).
 
 - Houd het plan van aanpak en het tweede spoor bij op de huidige termijnen. Te laat starten blijft een gangbare grond voor een loonsanctie. Meer over dat traject: [tweede spoor](https://werkhervattingskas.nl/diensten/tweede-spoor).
 - Wacht niet met een WIA-dossier tot een kortere wachttijd wet is. Die wet is er niet.
