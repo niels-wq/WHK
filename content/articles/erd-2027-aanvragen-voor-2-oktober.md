@@ -30,7 +30,7 @@ Na beëindiging kun je volgens het UWV vaak pas na drie jaar opnieuw ERD worden.
 
 Eind 2026 stuurt de Belastingdienst middelgrote en grote werkgevers een beschikking met het percentage voor 2027, en kleine werkgevers een mededeling met de sectorpremie. Bron: [premienota UWV](https://www.uwv.nl/nl/publicaties/premienota/2026/wga-premie-en-ziektewet-premie-stijgen-in-2027). Die brief is het ijkpunt, niet een gemiste oktoberdatum.
 
-- **Percentage.** Zet het WGA-deel en het ZW-deel naast de landelijke gemiddelden (WGA 1,07% en ZW 0,60%). Uitleg: [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw) en [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
+- **Percentage.** Zet het WGA-deel en het ZW-deel naast de landelijke gemiddelden (WGA 1,07% en ZW 0,60%). Uitleg: [Whk-premies 2027](/blog/sectorale-whk-premie-2027) en [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
 - **Grootteklasse.** De grenzen voor 2027 zijn €1.135.000 en €4.540.000. Welke klasse welk tarief betaalt: [kleine, middelgrote of grote werkgever](/blog/kleine-middelgrote-grote-werkgever-whk-2027). Oudere jaren: [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
 - **Pijplijn.** Langdurig zieken die de 104 weken naderen, blijven relevant of je nu publiek verzekerd bent of niet. Orde van grootte van een latere WGA: [WIA-calculator](https://werkhervattingskas.nl/tools/wia-calculator).
 

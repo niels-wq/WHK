@@ -9,7 +9,7 @@ tags: Wetgeving & UWV, Premie, WGA
 
 Kwijtgescholden WIA-voorschotten over 2021 tot en met 2026 gaan per 1 januari 2027 ten laste van het Arbeidsongeschiktheidsfonds (Aof). Het UWV hevelt het bedrag eenmalig over naar de Werkhervattingskas, samen met de sociale lasten over die voorschotten. Vanaf 2028 volgt elk jaar een overheveling over het voorgaande kalenderjaar. De WGA-premie van 2027 verandert daardoor niet. Het UWV heeft die voorschotten niet in die premie meegenomen.
 
-Bron: [Staatsblad 2026, 399](https://zoek.officielebekendmakingen.nl/stb-2026-399.html). Het besluit is ondertekend op 17 november 2026 en gepubliceerd op 23 november 2026. Het treedt in werking op 1 januari 2027. De percentages voor 2027 staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw).
+Bron: [Staatsblad 2026, 399](https://zoek.officielebekendmakingen.nl/stb-2026-399.html). Het besluit is ondertekend op 17 november 2026 en gepubliceerd op 23 november 2026. Het treedt in werking op 1 januari 2027. De percentages voor 2027 staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027).
 
 Het percentage op de brief blijft het percentage dat je controleert. Doe de [Gratis WHK-beschikking check](https://werkhervattingskas.nl/) of vraag een controle aan via [WHK-beschikking controleren](https://werkhervattingskas.nl/diensten/whk-controle). Neem de beschikking of de mededeling en de bijlage mee. Dit stuk legt het besluit uit. Het is geen premieberekening.
 
@@ -46,7 +46,7 @@ Het Staatsblad noemt geen eurobedrag voor de overheveling. Dit artikel noemt er 
 
 Nee. In de toelichting staat dat het UWV, vooruitlopend op dit besluit, de kwijtgescholden WIA-voorschotten van 2021 tot en met 2026 uit het vermogen van de Whk heeft betaald. Ze zijn niet meegenomen in de WGA-premie van 2027. De toelichting koppelt die keuze aan een zo stabiel mogelijke WGA-premie over de jaren.
 
-De premie voor 2027 is al vastgesteld. Het landelijk gemiddelde is 1,07% WGA en 0,60% ZW. Minimum, maximum en loonsomgrenzen staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Je percentage staat op de beschikking of de mededeling, niet in dit besluit. Hoe die brief in elkaar zit: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
+De premie voor 2027 is al vastgesteld. Het landelijk gemiddelde is 1,07% WGA en 0,60% ZW. Minimum, maximum en loonsomgrenzen staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Je percentage staat op de beschikking of de mededeling, niet in dit besluit. Hoe die brief in elkaar zit: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
 
 Een andere maatregel die via het Aof loopt, is de eenmalige WIA-vergoeding en de 60-plusmaatregel. Ook die verklaren de stijging van het gemiddelde in 2027 niet: [WIA-herstelactie en de 60-plusmaatregel](/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers).
 

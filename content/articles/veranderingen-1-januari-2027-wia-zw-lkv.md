@@ -11,7 +11,7 @@ imageAlt: Uitgelichte afbeelding bij het artikel: Wijzigingen per 1 januari 2027
 
 Per 1 januari 2027 stijgen lopende dagloonuitkeringen van UWV, waaronder WIA en Ziektewet, met 2,05%. Werkgevers die naast loon een uitkering van UWV doorbetalen, passen vanaf die datum geen arbeidskorting meer toe op die uitkering, en het LKV voor een werknemer met een arbeidsbeperking kan meegaan naar een nieuwe werkgever. De maximale transitievergoeding wordt € 106.000. Voor middelgrote en grote publiek verzekerde werkgevers werken hogere WGA- en ZW-uitkeringen in 2027 via de t-2-systematiek door in de Whk-premie van 2029.
 
-Dit weekoverzicht is voor HR, de controller en de salarisadministratie. Het volgt de berichten van de Rijksoverheid van 14 en 16 december 2026, de UWV-nieuwsbrief over de arbeidskorting, en het besluit over de Whk-premie 2027. De landelijke Whk-gemiddelden staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Wat je vóór 31 december nog afvinkt, staat in de [jaareinde-checklist WHK](/blog/jaareinde-checklist-whk-voor-31-december).
+Dit weekoverzicht is voor HR, de controller en de salarisadministratie. Het volgt de berichten van de Rijksoverheid van 14 en 16 december 2026, de UWV-nieuwsbrief over de arbeidskorting, en het besluit over de Whk-premie 2027. De landelijke Whk-gemiddelden staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Wat je vóór 31 december nog afvinkt, staat in de [jaareinde-checklist WHK](/blog/jaareinde-checklist-whk-voor-31-december).
 
 Wil je daarna laten kijken of de Whk-beschikking klopt, of of bezwaar zinvol is? Genereer een indicatief advies via de [WHK-adviesgenerator](/whk-advies-generator) of doe de [Gratis WHK-beschikking check](https://werkhervattingskas.nl/). Dit stuk is een nieuwsbriefing, geen oordeel over een dossier.
 
@@ -31,7 +31,7 @@ Lopende dagloonuitkeringen van UWV stijgen per 1 januari 2027 met 2,05%. Dat gel
 
 Bron: [SZW: wat verandert er op 1 januari 2027? (Rijksoverheid, 16 december 2026)](https://www.rijksoverheid.nl/actueel/nieuws/2026/12/16/szw-wat-verandert-er-op-1-januari-2027) en [Uitkeringsbedragen per 1 januari 2027 (Rijksoverheid, 14 december 2026)](https://www.rijksoverheid.nl/actueel/nieuws/2026/12/14/uitkeringsbedragen-per-1-januari-2027).
 
-Voor de Werkhervattingskas is de koppeling later zichtbaar. Hogere lopende WGA- en ZW-uitkeringen in 2027 werken via de t-2-systematiek door in de toegerekende uitkeringslasten voor de Whk-premie van 2029. Dat geldt voor middelgrote en grote publiek verzekerde werkgevers. De premie van 2027 volgt uit het besluit van dit jaar. Hoe die premie is opgebouwd, lees je in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw).
+Voor de Werkhervattingskas is de koppeling later zichtbaar. Hogere lopende WGA- en ZW-uitkeringen in 2027 werken via de t-2-systematiek door in de toegerekende uitkeringslasten voor de Whk-premie van 2029. Dat geldt voor middelgrote en grote publiek verzekerde werkgevers. De premie van 2027 volgt uit het besluit van dit jaar. Hoe die premie is opgebouwd, lees je in [Whk-premies 2027](/blog/sectorale-whk-premie-2027).
 
 ## Arbeidskorting over een doorbetaalde uitkering stopt
 
@@ -67,7 +67,7 @@ Dit maximum is relevant bij beëindiging na twee jaar ziekte, en bij de compensa
 
 Los van de indexatie per 1 januari 2027 gelden voor premiejaar 2027 al vastgestelde Whk-gemiddelden. De gemiddelde gedifferentieerde WGA-premie is 1,07% (in 2026: 0,96%). De gemiddelde ZW-premie is 0,60% (in 2026: 0,56%). Samen is dat gemiddeld 1,67%, bij een gemiddelde loonsom van € 45.400.
 
-Bron: UWV, Besluit gedifferentieerde premie Whk 2027 (Staatscourant 15 juli 2026). De uitwerking per werkgever staat in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw).
+Bron: UWV, Besluit gedifferentieerde premie Whk 2027 (Staatscourant 15 juli 2026). De uitwerking per werkgever staat in [Whk-premies 2027](/blog/sectorale-whk-premie-2027).
 
 Deze gemiddelden zijn landelijke ijkpunten. Jouw WGA-deel en ZW-deel staan op de brief van de Belastingdienst. De indexatie van 2,05% in 2027 is een ander spoor: die hogere lopende uitkeringen tellen via t-2 mee in de toegerekende lasten voor de Whk-premie van 2029, bij middelgrote en grote publiek verzekerde werkgevers. Wat een controle of een onderzoek kost, staat op [tarieven](/tarieven). De eerste check is gratis.
 
