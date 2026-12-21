@@ -34,6 +34,9 @@ var PILLAR_BLOGS = [
 var SECTOR_BLOGS = [
   'sectorale-whk-premie-2027'
 ];
+var UREN_BLOGS = [
+  'wga-lasten-herbeoordeling-urenbeperking'
+];
 var ROUND_BLOGS = [
   'kleine-middelgrote-grote-werkgever-whk-2027',
   'wia-herstelactie-en-60-plusmaatregel-werkgevers',
@@ -287,6 +290,52 @@ function assertArticle(post, res) {
       assert.ok(item.acceptedAnswer && item.acceptedAnswer.text, url + ' answer text');
       assert.ok(visible.indexOf(item.acceptedAnswer.text) !== -1, url + ' visible answer ' + item.name);
     });
+  }
+  if (UREN_BLOGS.indexOf(post.slug) !== -1) {
+    assert.ok(res.body.indexOf('id="route-article-schema"') !== -1, url + ' BlogPosting schema');
+    assert.ok(res.body.indexOf('"@type": "BlogPosting"') !== -1, url + ' BlogPosting type');
+    assert.ok(res.body.indexOf('"@type": "BreadcrumbList"') !== -1, url + ' BreadcrumbList');
+    assert.ok(res.body.indexOf('"name": "Niels Alderding"') !== -1, url + ' author');
+    assert.ok(res.body.indexOf('"datePublished": "2026-12-07"') !== -1, url + ' datePublished');
+    assert.ok(res.body.indexOf('"dateModified": "2026-12-07"') !== -1, url + ' dateModified');
+    assert.ok(res.body.indexOf('"@type": "FAQPage"') !== -1, url + ' FAQPage');
+    assert.ok(res.body.indexOf('Gepubliceerd op 7 december 2026') !== -1, url + ' published date');
+    assert.ok(res.body.indexOf('Bijgewerkt op 7 december 2026') !== -1, url + ' updated date');
+    assert.ok(
+      res.body.indexOf('rel="canonical" href="' + APEX + url + '"') !== -1,
+      url + ' canonical'
+    );
+    assert.strictEqual((res.body.match(/<h1\b/gi) || []).length, 1, url + ' one h1');
+    assert.ok(res.body.indexOf('https://www.werkhervattingskas.nl') === -1, url + ' www canonical');
+    var bodyAt = res.body.indexOf('id="blogpost-body"');
+    var related = res.body.indexOf('id="blogpost-related"', bodyAt);
+    var article = res.body.slice(bodyAt, related === -1 ? res.body.length : related);
+    assert.ok(article.indexOf('\u2014') === -1 && article.indexOf('\u2013') === -1, url + ' dashes');
+    assert.ok(article.indexOf('8 van de 10') === -1, url + ' 8 van de 10');
+    assert.ok(article.indexOf('47.000') === -1, url + ' 47.000');
+    assert.ok(!/no[\s-]*cure[\s-]*no[\s-]*pay/i.test(article), url + ' no cure no pay');
+    assert.ok(article.indexOf('erd-partneradvies') === -1, url + ' ERD advice link');
+    assert.ok(article.indexOf('1.095') === -1 && article.indexOf('1.599') === -1, url + ' prices');
+    assert.ok(article.indexOf('Gratis WHK-beschikking check') !== -1, url + ' WHK check CTA');
+    assert.ok(article.indexOf('ECLI:NL:CRVB:2026:1496') !== -1, url + ' crvb');
+    assert.ok(article.indexOf('ECLI:NL:RBOBR:2026:7301') !== -1, url + ' rechtbank');
+    var faqStart = res.body.indexOf('id="route-faq-schema"');
+    assert.ok(faqStart !== -1, url + ' faq schema id');
+    var faqJson = res.body.slice(res.body.indexOf('{', faqStart), res.body.indexOf('</script>', faqStart));
+    var faq = JSON.parse(faqJson);
+    assert.strictEqual(faq['@type'], 'FAQPage', url + ' FAQ type');
+    assert.strictEqual(faq.mainEntity.length, 5, url + ' FAQ count');
+    var visible = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    faq.mainEntity.forEach(function (item) {
+      assert.ok(visible.indexOf(item.name) !== -1, url + ' visible question ' + item.name);
+      assert.ok(item.acceptedAnswer && item.acceptedAnswer.text, url + ' answer text');
+      assert.ok(visible.indexOf(item.acceptedAnswer.text) !== -1, url + ' visible answer ' + item.name);
+    });
+    var postingStart = res.body.indexOf('id="route-article-schema"');
+    var postingJson = res.body.slice(res.body.indexOf('{', postingStart), res.body.indexOf('</script>', postingStart));
+    var posting = JSON.parse(postingJson);
+    assert.strictEqual(posting['@type'], 'BlogPosting', url + ' posting type');
+    assert.strictEqual(posting.headline, post.title, url + ' headline');
   }
   if (post.slug === 'zw-eigenrisicodrager-checklist') {
     var bodyAt = res.body.indexOf('id="blogpost-body"');
