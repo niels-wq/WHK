@@ -27,7 +27,7 @@ Het UWV zegt het in de premienota en in het [persbericht](https://www.uwv.nl/nl/
 
 Naar de toekomst krijgen deze personen wel een nieuwe vaststelling van hun uitkering. Die aanpassing hoort wél bij de WIA-lasten. In de nota Gedifferentieerde premies 2027 rekent het UWV daarvoor met een fictief scenario (uitbetaling van de vergoeding op 31 december 2026, dagloonverhogingen verwerkt op 1 januari 2027). Het effect op de gemiddelde WGA-premie is **+0,03 procentpunt**. Hetzelfde effect zat al in de premiestelling 2026. Ten opzichte van die premiestelling is dit dus geen extra verhoging of verlaging.
 
-De stijging van het gemiddelde van 0,96% in 2026 naar 1,07% in 2027 komt volgens het UWV vooral door een hoger uitkeringsvolume, niet door deze vergoeding. De percentages zelf staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Jouw percentage blijft de toerekening op de beschikking: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
+De stijging van het gemiddelde van 0,96% in 2026 naar 1,07% in 2027 komt volgens het UWV vooral door een hoger uitkeringsvolume, niet door deze vergoeding. De percentages zelf staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Jouw percentage blijft de toerekening op de beschikking: [beschikking uitleg](https://werkhervattingskas.nl/beschikking-uitleg).
 
 Een later besluit, van 17 november 2026, gaat over kwijtgescholden WIA-voorschotten. Ook dat wijzigt deze percentages niet. Uitleg: [WIA-voorschotten en de Whk-premie](/blog/wia-voorschotten-overheveling-whk-2027).
 
@@ -36,6 +36,8 @@ Een later besluit, van 17 november 2026, gaat over kwijtgescholden WIA-voorschot
 Van 1 oktober 2022 tot en met 31 december 2024 gold een vereenvoudigde WIA-claimbeoordeling voor mensen van 60 jaar en ouder. Sinds **1 september 2025** past het UWV dezelfde maatregel weer toe, voor twee jaar. In de nota loopt de maatregel tot **1 september 2027**.
 
 Kort gezegd: wie op of na 1 september 2025 twee jaar (104 weken) ziek is en op dat moment 60 of ouder is, kan meestal zonder sociaal-medische beoordeling een WIA-uitkering krijgen als hij of zij 65% of minder van het oude loon verdient. Dat is dan de maximale WGA-uitkering: 70% van het WIA-maandloon. De maatregel geldt niet bij een herbeoordeling. De arbeidsdeskundige vraagt aanvrager en (ex-)werkgever of zij deze beoordeling willen. Bron: [vereenvoudigde 60-plusregeling (UWV)](https://www.uwv.nl/nl/wia/vereenvoudigde-60-plus-regeling).
+
+Een loonsanctie schuift dat einde van de wachttijd niet op. De Centrale Raad volgde het betoog niet dat de wachttijd daardoor met 52 weken opschuift: [ECLI:NL:CRVB:2026:294](https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:CRVB:2026:294) (11 maart 2026). Wat de rechter bij spoor 2 verder toetst: [Loonsanctie door spoor 2: wat de rechter echt toetst](/blog/loonsanctie-spoor-2-rechtspraak).
 
 Voor de premie geldt het volgende, aldus het UWV.
 

@@ -30,7 +30,7 @@ Het besluit zet de factoren vast. Zelfde getallen als in 2026. "Bekend" betekent
 
 Bij vijf jaar verloning (2021 tot en met 2025) noemt het besluit deze factor niet. De toelichting berekent de factor als het gemiddelde werkgeversrisicopercentage over 2021 tot en met 2025, gedeeld door dat percentage over alleen de beschikbare jaren. Die deling heeft het UWV al gedaan. Je past de tabel toe. Je rekent de factor niet zelf na op de landelijke gemiddelden.
 
-De gemiddelden, minimum, maximum en loonsomgrenzen van 2027 staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). De reeks tot en met 2026 staat op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
+De gemiddelden, minimum, maximum en loonsomgrenzen van 2027 staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). De reeks tot en met 2026 staat op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
 
 ## Wat is het verschil met de correctiefactor werkgeversrisico?
 

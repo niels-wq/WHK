@@ -170,6 +170,12 @@ function auth(req, res, next) {
   try { jwt.verify(token, JWT_SECRET); next(); }
   catch (e) { res.status(401).json({ error: 'Token verlopen' }); }
 }
+function requesterIsAdmin(req) {
+  const token = ((req && req.headers && req.headers.authorization) || '').replace(/^Bearer\s+/i, '');
+  if (!token) return false;
+  try { jwt.verify(token, JWT_SECRET); return true; }
+  catch (e) { return false; }
+}
 app.post('/api/auth/login', (req, res) => {
   if ((req.body || {}).password !== ADMIN_PASSWORD) return res.status(401).json({ error: 'Onjuist wachtwoord' });
   res.json({ token: jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: '8h' }), ok: true });
@@ -326,6 +332,16 @@ function silentLeadOk() {
 // Additive to the existing SEED_POSTS (in HTML) and admin CMS (/api/posts).
 // On slug conflict, database/CMS posts win.
 // ================================================================
+// Eén doelpagina voor "Whk-premies 2027". De oude URL's redirecten 301
+// en blijven uit de sitemap, llms.txt en de postlijst.
+const PREMIE_2027_TARGET = '/blog/sectorale-whk-premie-2027';
+const PREMIE_2027_REDIRECTS = {
+  'whk-premies-2027-wga-en-zw': PREMIE_2027_TARGET,
+  'whk-premie-verwachtingen-2027': PREMIE_2027_TARGET
+};
+function isRetiredPremieSlug(slug) {
+  return Object.prototype.hasOwnProperty.call(PREMIE_2027_REDIRECTS, slug);
+}
 function inlineMd(s) {
   return String(s || '')
     .replace(/\[([^\]]+)\]\((https?:[^)]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
@@ -413,6 +429,7 @@ function loadMarkdownArticles() {
     const parsed = parseFrontmatter(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8'));
     if (!parsed || !parsed.meta.title) return;
     const slug = parsed.meta.slug || file.replace(/\.md$/, '');
+    if (isRetiredPremieSlug(slug)) return;
     posts.push(blogImages.decoratePost({
       slug: slug,
       title: parsed.meta.title,
@@ -431,32 +448,79 @@ function loadMarkdownArticles() {
 }
 function mergePostSources(dbPosts) {
   const bySlug = new Map();
-  loadMarkdownArticles().forEach(function(p) { if (p.slug) bySlug.set(p.slug, p); });
-  (Array.isArray(dbPosts) ? dbPosts : []).forEach(function(p) { if (p && p.slug) bySlug.set(p.slug, p); });
+  loadMarkdownArticles().forEach(function(p) { if (p.slug && !isRetiredPremieSlug(p.slug)) bySlug.set(p.slug, p); });
+  (Array.isArray(dbPosts) ? dbPosts : []).forEach(function(p) { if (p && p.slug && !isRetiredPremieSlug(p.slug)) bySlug.set(p.slug, p); });
   return Array.from(bySlug.values());
 }
+function seedChunk(html) {
+  if (!html) return '';
+  const start = html.indexOf('var SEED_POSTS = [');
+  if (start === -1) return '';
+  const end = html.indexOf('var posts =', start);
+  return html.slice(start, end === -1 ? start + 800000 : end);
+}
+function seedHead(html, slug) {
+  const chunk = seedChunk(html);
+  if (!chunk || !slug) return '';
+  const start = chunk.indexOf("slug: '" + slug + "'");
+  if (start === -1) return '';
+  const slice = chunk.slice(start, start + 1800);
+  const cut = slice.indexOf('bodyHtml:');
+  return cut === -1 ? slice : slice.slice(0, cut);
+}
+function seedDateField(head, field) {
+  if (!head) return '';
+  const m = head.match(new RegExp(field + ":\\s*'([^']*)'"));
+  return m ? m[1] : '';
+}
+// Zelfde regel als de markdown-artikelen in de sitemap: lege datum telt als live,
+// een datum na nu niet.
+function isPublicPostDate(publishedAt, now) {
+  if (!publishedAt) return true;
+  const t = new Date(publishedAt);
+  if (Number.isNaN(t.getTime())) return false;
+  return t <= now;
+}
 function seedBlogLastmod(html, slug) {
-  if (!html || !slug) return undefined;
-  const start = html.indexOf("slug: '" + slug + "'");
-  if (start === -1) return undefined;
-  const chunk = html.slice(start, start + 1800);
-  const cut = chunk.indexOf('bodyHtml:');
-  const head = cut === -1 ? chunk : chunk.slice(0, cut);
-  const updated = head.match(/updatedAt:\s*'(\d{4}-\d{2}-\d{2})/);
-  if (updated) return updated[1];
-  const published = head.match(/publishedAt:\s*'(\d{4}-\d{2}-\d{2})/);
-  return published ? published[1] : undefined;
+  const head = seedHead(html, slug);
+  if (!head) return undefined;
+  const now = new Date();
+  const published = seedDateField(head, 'publishedAt');
+  if (!isPublicPostDate(published, now)) return undefined;
+  const stamp = seedDateField(head, 'updatedAt') || published;
+  const m = String(stamp).match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : undefined;
 }
 function extractSeedBlogSlugs(html) {
   const slugs = [];
-  const start = html.indexOf('var SEED_POSTS = [');
-  if (start === -1) return slugs;
-  const end = html.indexOf('var posts =', start);
-  const chunk = html.slice(start, end === -1 ? start + 800000 : end);
+  const chunk = seedChunk(html);
+  if (!chunk) return slugs;
+  const now = new Date();
   const re = /^\s+slug:\s*'([a-z0-9-]+)'/gm;
   let m;
-  while ((m = re.exec(chunk))) slugs.push(m[1]);
+  while ((m = re.exec(chunk))) {
+    const slug = m[1];
+    const head = seedHead(html, slug);
+    if (!isPublicPostDate(seedDateField(head, 'publishedAt'), now)) continue;
+    slugs.push(slug);
+  }
   return slugs;
+}
+function stripUnpublishedBlogLinks(text) {
+  const html = getHtml() || '';
+  const now = new Date();
+  const markdownBySlug = new Map();
+  loadMarkdownArticles().forEach(function (p) { if (p && p.slug) markdownBySlug.set(p.slug, p); });
+  return String(text || '').split('\n').filter(function (line) {
+    const m = line.match(/\/blog\/([a-z0-9-]+)/);
+    if (!m) return true;
+    const slug = m[1];
+    const md = markdownBySlug.get(slug);
+    if (md) return !md.archived && isPublicPostDate(md.publishedAt, now);
+    const head = seedHead(html, slug);
+    if (!head) return true;
+    return isPublicPostDate(seedDateField(head, 'publishedAt'), now);
+  }).join('\n');
 }
 function findSeedPostMeta(html, slug) {
   if (!html || !slug) return null;
@@ -616,7 +680,13 @@ ENDPOINTS.forEach(([p, key, open]) => {
       let data;
       if (v === null) data = defaultFor(key);
       else { try { data = JSON.parse(v); } catch (e) { return res.send(v); } }
-      if (key === 'posts') data = mergePostSources(data);
+      if (key === 'posts') {
+        data = mergePostSources(data);
+        if (!requesterIsAdmin(req)) {
+          const now = new Date();
+          data = data.filter(function (p) { return p && isPublicPostDate(p.publishedAt, now); });
+        }
+      }
       res.json(data);
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
@@ -690,9 +760,16 @@ const SECTOR_META = {
 // HTML CACHE & META-INJECTIE
 // ================================================================
 let cachedHtml = null;
+function htmlPath() {
+  // Alleen de datumtest zet dit. Productie leest altijd whk_verzuim.html.
+  if (process.env.WHK_FUTURE_SEED === '1' && process.env.WHK_HTML_PATH) {
+    return process.env.WHK_HTML_PATH;
+  }
+  return path.join(__dirname, 'whk_verzuim.html');
+}
 function getHtml() {
   if (!cachedHtml) {
-    const p = path.join(__dirname, 'whk_verzuim.html');
+    const p = htmlPath();
     if (!fs.existsSync(p)) return null;
     cachedHtml = fs.readFileSync(p, 'utf8');
   }
@@ -830,16 +907,23 @@ function applyBlogSocialImage(html, post) {
     .replace(/<meta name="twitter:card" content="[^"]*"/, '<meta name="twitter:card" content="summary_large_image"');
 }
 function blogPageForSlug(slug, dbPosts) {
+  const now = new Date();
+  const html = getHtml() || '';
   const posts = mergePostSources(Array.isArray(dbPosts) ? dbPosts : []);
   let post = posts.find(p => p && p.slug === slug && !p.archived);
-  if (!post) post = blogImages.lookupPost(slug, getHtml() || '');
+  if (!post) post = blogImages.lookupPost(slug, html);
+  if (post && !isPublicPostDate(post.publishedAt, now)) return null;
   if (!post || post.archived) {
-    const seed = findSeedPostMeta(getHtml() || '', slug);
+    const head = seedHead(html, slug);
+    if (head && !isPublicPostDate(seedDateField(head, 'publishedAt'), now)) return null;
+    const seed = findSeedPostMeta(html, slug);
     if (!seed) return null;
     post = {
       slug: slug,
       title: String(seed.title || '').replace(/ \| Werkhervattingskas\.nl$/, ''),
       metaDescription: seed.desc,
+      publishedAt: seedDateField(head, 'publishedAt'),
+      updatedAt: seedDateField(head, 'updatedAt') || undefined,
       bodyHtml: ''
     };
   }
@@ -850,6 +934,12 @@ function blogPageForSlug(slug, dbPosts) {
     post: post
   };
 }
+Object.keys(PREMIE_2027_REDIRECTS).forEach(function (slug) {
+  app.get('/blog/' + slug, function (req, res) {
+    res.redirect(301, PREMIE_2027_REDIRECTS[slug]);
+  });
+});
+
 app.get('/blog/:slug', async (req, res) => {
   const slug = req.params.slug;
   let dbPosts = [];
@@ -903,7 +993,7 @@ Object.keys(URL_META).forEach(p => {
 app.get('/llms.txt', (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   const u = SITE_URL;
-  res.send(`# Werkhervattingskas.nl
+  const body = `# Werkhervattingskas.nl
 > Informatie en tools over de Werkhervattingskas (WHK-premie), WIA/WGA/ZW, eigenrisicodragerschap, beschikking-uitleg en besparingsonderzoek.
 
 ## Start
@@ -943,8 +1033,12 @@ app.get('/llms.txt', (req, res) => {
 - [WHK-beschikking lezen in 10 minuten](${u}/blog/whk-beschikking-lezen-in-10-minuten): bijlage, toerekening en wat het voorblad niet toont.
 - [Premieverhoging na een WGA-instroom](${u}/blog/whk-premieverhoging-na-een-wga-instroom-rekenvoorbeeld-mkb): rekenvoorbeeld voor een middelgroot mkb.
 - [Bezwaar maken bij het UWV](${u}/blog/bezwaar-maken-bij-het-uwv): termijn, stappen en wanneer een bezwaarschrift loont.
+- [Bezwaar WIA-besluit als werkgever](${u}/blog/bezwaar-wia-besluit-werkgever): wanneer bezwaar de mate verlaagt, en waar het procesbelang ophoudt.
+- [Spoor 2 en bezwaar in 2026](${u}/blog/spoor-2-en-bezwaar-werkgever): waarom een foutieve WIA-instroom lang blijft staan, en wat de rechter van spoor 2 en van bezwaar vraagt.
 - [UWV herbeoordeling 2026](${u}/blog/uwv-herbeoordeling-2026): wanneer een herbeoordeling nog aan de orde is.
 - [WGA-lasten beheersen: herbeoordeling en urenbeperking](${u}/blog/wga-lasten-herbeoordeling-urenbeperking): twee uitspraken uit 2026 over een herbeoordeling op verzoek van de werkgever, de urenbeperking van 25 uur en het verschil tussen uitkering en Whk-premie.
+- [Loonsanctie door spoor 2](${u}/blog/loonsanctie-spoor-2-rechtspraak): acht uitspraken uit 2025 en 2026 over te laat starten, de bedrijfsarts en de no-riskpolis.
+- [Herbeoordeling WIA: wachttijd en dwangsom](${u}/blog/herbeoordeling-wia-wachttijd-dwangsom): geen officieel cijfer boven twee jaar, en wat de rechter in 2026 doet als UWV niet beslist.
 - [No-riskpolis: 7 checkpunten](${u}/blog/no-riskpolis-7-checkpunten-voor-whk-beschikking): no-riskstatus controleren voordat de beschikking vaststaat.
 - [ERD terug naar de publieke premie](${u}/blog/erd-terug-naar-publiek-beslisboom-2026): beslisboom voor blijven of terug in 2026.
 - [ERD per 1 januari 2027](${u}/blog/erd-2027-aanvragen-voor-2-oktober): de aanvraagdeadline is verstreken. Check de beschikking en plan 1 oktober 2027.
@@ -952,11 +1046,11 @@ app.get('/llms.txt', (req, res) => {
 - [WIA-herstelactie en 60-plusmaatregel](${u}/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers): eenmalige vergoeding en 60-plus, en wat dat doet met de WGA-premie.
 - [Loondoorbetaling bij ziekte](${u}/blog/loondoorbetaling-bij-ziekte-scenarios-mkb): de Kamerbrief van 8 september 2026 schetst scenario's. De plicht blijft 104 weken en minimaal 70%.
 - [Hervatting eigen werk en loondoorbetaling](${u}/blog/hervatting-eigen-werk-loondoorbetaling): wanneer volledige hervatting van het eigen werk een nieuwe loondoorbetaling van 104 weken start, en wanneer passend werk dat niet doet.
+- [Kabinetsplannen 2026-2030](${u}/blog/kabinetsplannen-re-integratiemarkt): wat wet is, wat wetsvoorstel is en wat alleen een scenario is voor loondoorbetaling, WIA en spoor 2.
 - [Ziektewet-flexpremie 2027](${u}/blog/ziektewet-flexpremie-2027-negatief-vermogen): waarom 0,60% hoger ligt dan de lopende uitgaven.
 - [Correctiebericht of beschikking](${u}/blog/uwv-correctiebericht-vs-whk-beschikking-voorrang): welke brief waarover gaat en wat je daarna doet.
-- [Whk-premies 2027](${u}/blog/whk-premies-2027-wga-en-zw): gemiddelde WGA 1,07% en ZW 0,60%, met minimum, maximum en loonsomgrenzen.
+- [Whk-premies 2027](${u}/blog/sectorale-whk-premie-2027): gemiddelde WGA 1,07% en Ziektewet-flex 0,60%, grenzen €1.135.000 en €4.540.000 (loonsom 2025), en de 67 sectorpercentages.
 - [WIA-voorschotten en de Whk per 2027](${u}/blog/wia-voorschotten-overheveling-whk-2027): Staatsblad 2026, 399 hevelt kwijtgescholden WIA-voorschotten per 1 januari 2027 van het Aof over naar de Whk. De WGA-premie van 2027 verandert daardoor niet.
-- [Sectorale Whk-premie 2027](${u}/blog/sectorale-whk-premie-2027): de 67 sectorpercentages voor kleine werkgevers, en hoe je de mededeling van eind 2026 daarnaast legt.
 - [Correctiefactor Whk bij onvolledige periode](${u}/blog/correctiefactor-whk-onvolledige-periode): factoren voor 2027 als niet elk jaar 2021 tot en met 2025 is verloond, apart van de correctiefactor werkgeversrisico.
 - [Jaareinde-checklist WHK](${u}/blog/jaareinde-checklist-whk-voor-31-december): vijf punten vóór 31 december, van loonsom 2025 en no-risk tot LKV, correcties op de loonaangifte en de brief voor 2027.
 - [LKV-deadlines](${u}/blog/lkv-deadlines-kalender-werkgever): kalender voor de voorlopige berekening, correcties en de definitieve beschikking.
@@ -975,7 +1069,8 @@ app.get('/llms.txt', (req, res) => {
 - [Sectoren](${u}/sectoren): premieverschillen per branche.
 - [Sitemap](${u}/sitemap.xml): alle publieke URL's van deze site.
 - [Contact](${u}/over-ons): bellen op 085-0870307 (tel:+31850870307). WhatsApp alleen via https://wa.me/31650213593.
-`);
+`;
+  res.send(stripUnpublishedBlogLinks(body));
 });
 
 // ================================================================
@@ -1013,6 +1108,7 @@ app.get('/sitemap.xml', async (req, res) => {
     const html = getHtml();
     if (html) {
       extractSeedBlogSlugs(html).forEach(slug => {
+        if (isRetiredPremieSlug(slug)) return;
         addUrl(SITE_URL + '/blog/' + slug, 'yearly', '0.6', seedBlogLastmod(html, slug));
       });
     }

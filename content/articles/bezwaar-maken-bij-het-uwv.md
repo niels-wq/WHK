@@ -53,6 +53,8 @@ Een **bezwaarschrift UWV** is geen standaardbrief van internet. Het UWV beoordee
 
 In 2026 is die tweede route extra smal: het UWV doet herbeoordelingen vooral bij een **schrijnende situatie**. Zie [UWV herbeoordeling 2026: alleen schrijnende situaties](/blog/uwv-herbeoordeling-2026). Twee uitspraken uit 2026 laten zien wat zo'n route voor de uitkering deed, en waar de urenbeperking bleef staan: [WGA-lasten beheersen: herbeoordeling en urenbeperking](/blog/wga-lasten-herbeoordeling-urenbeperking).
 
+Waarom spoor 2 aan de voorkant en bezwaar na het WIA-besluit daardoor zwaarder wegen: [Spoor 2 en bezwaar: waarom dat in 2026 zwaarder weegt](/blog/spoor-2-en-bezwaar-werkgever).
+
 Welke van de twee past, hangt af van de datum van het besluit, de medische ontwikkeling en wat je wilt bereiken. Dat is een gesprek over stukken, geen checklist.
 
 ## Bezwaar UWV WIA 2026: mag het nog, hoe maak je kans?
@@ -64,6 +66,8 @@ Wat wél is veranderd: de sociaal-medische capaciteit. Het UWV zet die in 2026 v
 Bron op hoofdlijn: de [voortgangsbrief van SZW (december 2025)](https://www.rijksoverheid.nl/documenten/2025/12/19/voortgangsbrief-mismatch-sociaal-medisch-beoordelen-hersteloperatie-en-kwaliteitsverbeteringen-uwv) en het [UWV-nieuws over concentratie op WIA- en Wajong-beoordelingen](https://www.uwv.nl/nl/nieuws/uwv-concentreert-zich-de-komende-tijd-op-wia-en-wajong-beoordelingen).
 
 Kans maken in 2026 betekent dus: **op tijd indienen** (6 weken, desnoods pro-forma), een **inhoudelijke grond** (feiten in het dossier passen niet bij de beslissing), en realistisch zijn over doorlooptijd. Alleen “de premie is hoog” is geen bezwaargrond. Past de zaak eerder bij herbeoordeling dan bij bezwaar, lees [UWV herbeoordeling 2026](/blog/uwv-herbeoordeling-2026).
+
+Wat een bezwaar van de werkgever bij de rechter opleverde, en waar het procesbelang ophoudt: [Bezwaar WIA-besluit als werkgever: wanneer het kan](/blog/bezwaar-wia-besluit-werkgever).
 
 ## Wanneer hulp inschakelen
 

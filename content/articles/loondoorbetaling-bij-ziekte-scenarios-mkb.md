@@ -15,6 +15,8 @@ Loondoorbetaling bij ziekte is de wettelijke plicht van de werkgever om het loon
 
 Dat is de wet van nu. De brief van 8 september 2026 vervangt die norm niet.
 
+De wetsvoorstellen 36926 en 37002, het voornemen over de IVA en wat dat kan betekenen voor de re-integratiemarkt: [Kabinetsplannen 2026-2030 en de re-integratiemarkt](/blog/kabinetsplannen-re-integratiemarkt).
+
 Bron: [Kamerbrief scenario's loondoorbetaling bij ziekte, 8 september 2026](https://www.eerstekamer.nl/behandeling/20260908/brief_regering_inventarisatie/document3/f=/vn15jyx8opyq.pdf) (Kamerstuk 32 716, nr. 70). Publicatiegegevens: [Eerste Kamer](https://www.eerstekamer.nl/behandeling/20260908/brief_regering_inventarisatie/info) en [open.overheid.nl](https://open.overheid.nl/details/c598d311-7a65-4e17-a5f3-4da373aa26df).
 
 ## Wat staat er in de Kamerbrief van 8 september 2026?
@@ -44,7 +46,7 @@ Twee gevolgen staan in de brief zelf, en die raken de Werkhervattingskas pas als
 
 Inkorten van de loondoorbetaling leidt tot meer WIA-aanvragen en meer instroom. Die hogere instroom wordt via de premies van werkgevers betaald. Collectivisering van het tweede ziektejaar heeft hetzelfde richtingeffect op de WIA-instroom, omdat de financiële prikkel om te re-integreren kleiner wordt. De brief zegt dat dit effect bij kleine werkgevers beperkt is en bij grotere werkgevers aanzienlijk groter.
 
-Dat is geen premiepercentage voor 2027. De gedifferentieerde Whk-premie voor 2027 is al vastgesteld, los van deze brief: gemiddeld 1,07% WGA en 0,60% ZW. Die cijfers en de loonsomgrenzen staan in [Whk-premies 2027](/blog/whk-premies-2027-wga-en-zw). Jouw percentage staat op de beschikking, niet in een scenariobrief: [WHK-beschikking lezen](https://werkhervattingskas.nl/beschikking-uitleg). De reeks tot en met 2026 staat op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
+Dat is geen premiepercentage voor 2027. De gedifferentieerde Whk-premie voor 2027 is al vastgesteld, los van deze brief: gemiddeld 1,07% WGA en 0,60% ZW. Die cijfers en de loonsomgrenzen staan in [Whk-premies 2027](/blog/sectorale-whk-premie-2027). Jouw percentage staat op de beschikking, niet in een scenariobrief: [WHK-beschikking lezen](https://werkhervattingskas.nl/beschikking-uitleg). De reeks tot en met 2026 staat op de [premiehistorie](https://werkhervattingskas.nl/tools/premiehistorie).
 
 De brief zegt ook waarom je hier nu niet op kunt plannen alsof de termijn al korter is. Een aantal maatregelen geeft extra WIA-instroom. Vanwege de achterstanden bij het UWV zijn ze op korte termijn niet uitvoerbaar. Wat die achterstand concreet betekent voor een herbeoordeling, staat in [UWV herbeoordeling 2026](/blog/uwv-herbeoordeling-2026). De eenmalige WIA-vergoeding is een andere route en verhoogt de WGA-premie niet: [WIA-herstelactie en de 60-plusmaatregel](/blog/wia-herstelactie-en-60-plusmaatregel-werkgevers).
 
