@@ -8645,7 +8645,25 @@
     'cookie-consent':        null, // altijd lokaal, nooit naar server
   };
 
+  // Publiek leesbaar: blogartikelen en categorieën (GET geeft 200).
+  // Elke andere storage-key is beheer. Zonder geverifieerde admin-sessie
+  // gaat daar geen verzoek de deur uit. PUT is altijd beheer, ook voor blog.
+  var PUBLIC_READ_KEYS = {
+    'blog:posts': true,
+    'blog:categories': true
+  };
+
   var _railwayToken = ''; // JWT na login, alleen in Railway-modus
+
+  function adminSessionActive(){
+    return !!(isAdmin && _railwayToken);
+  }
+
+  function apiJsonHeaders(sendAuth){
+    var headers = { 'Content-Type': 'application/json' };
+    if(sendAuth && _railwayToken) headers.Authorization = 'Bearer ' + _railwayToken;
+    return headers;
+  }
 
   // Token uit sessionStorage herstellen bij pageload (Railway-modus)
   (function(){
@@ -8669,11 +8687,16 @@
     // Railway-modus
     var endpoint = KEY_TO_ENDPOINT[key];
     if(!endpoint){ console.warn('Geen Railway-endpoint voor key:', key); return null; }
+    var adminOnly = !PUBLIC_READ_KEYS[key];
+    if(adminOnly && !adminSessionActive()) return null;
     try{
       var res = await fetch(BACKEND_URL + endpoint, {
-        headers: { 'Authorization': 'Bearer ' + _railwayToken, 'Content-Type': 'application/json' }
+        headers: apiJsonHeaders(adminSessionActive())
       });
-      if(res.status === 401){ _railwayToken = ''; sessionStorage.removeItem('_rwt'); return null; }
+      if(res.status === 401){
+        if(_railwayToken){ _railwayToken = ''; isAdmin = false; try{ sessionStorage.removeItem('_rwt'); } catch(err){} }
+        return null;
+      }
       if(!res.ok) return null;
       var ct = res.headers.get('content-type') || '';
       var data = ct.includes('application/json') ? await res.json() : await res.text();
@@ -8693,17 +8716,22 @@
       if(window.storage){ try{ await window.storage.set(key, value, shared !== false); } catch(e){} }
       return;
     }
-    // Railway-modus
+    // Railway-modus. Nooit schrijven zonder geverifieerde admin-sessie.
     var endpoint = KEY_TO_ENDPOINT[key];
     if(!endpoint){ console.warn('Geen Railway-endpoint voor key:', key); return; }
+    if(!adminSessionActive()) return;
     try{
       var body = typeof value === 'string' ? value : JSON.stringify(value);
       var res = await fetch(BACKEND_URL + endpoint, {
         method: 'PUT',
-        headers: { 'Authorization': 'Bearer ' + _railwayToken, 'Content-Type': 'application/json' },
+        headers: apiJsonHeaders(true),
         body: body
       });
-      if(res.status === 401){ _railwayToken = ''; sessionStorage.removeItem('_rwt'); }
+      if(res.status === 401){
+        _railwayToken = '';
+        isAdmin = false;
+        try{ sessionStorage.removeItem('_rwt'); } catch(err){}
+      }
     } catch(e){ console.error('Railway PUT mislukt voor', key, e); }
   }
 
@@ -8759,7 +8787,7 @@
 
   // ================================================================
   var isAdmin = false;
-  var ADMIN_PASSWORD = 'werkhervatting2026'; // demo-only gate, not real server security
+  var loadGa4Id = function(){ return Promise.resolve(); };
 
   var VIEWS = ['home-view','results-view','overons-view','aanpak-view','diensten-view','faq-view','blog-view','blogpost-view','lexicon-view','quiz-view','besparingen-overzicht-view','preventie-calculator-view','dienst-whkreductie-view','dienst-besparingsonderzoek-view','dienst-letselschade-view','dienst-arbeidsdeskundig-view','dienst-tweedespoor-view','dienst-consultancy-view','dienst-partneradvies-view','interventie-check-view','vergelijk-interventies-view','tools-view','pricing-view','sectors-view','sector-view','casestudies-view','beschikking-uitleg-view','vergelijking-view','poortwachter-view','wia-calc-view','subsidie-scan-view','kalender-view','premiehistorie-view','controller-view','doelgroep-hr-view','doelgroep-casemanager-view','doelgroep-directeur-view','doelgroep-tussenpersoon-view','privacy-view','whk-advies-view','login-view','admin-view'];
 
@@ -10471,7 +10499,9 @@
     var missingSeeds = SEED_POSTS.filter(function(s){ return existingSlugs.indexOf(s.slug) === -1; });
     if(missingSeeds.length){
       posts = posts.concat(missingSeeds);
-      savePosts();
+      // Niet automatisch opslaan. De database is vaak kleiner dan de seeds;
+      // een bezoeker zou anders bij elke pageload PUT /api/posts doen (401).
+      if(adminSessionActive()) savePosts();
     }
     renderBlogGrid();
     if(window._initialBlogSlug){
@@ -10649,13 +10679,14 @@
         if(loaded && loaded.length > 0){
           categories = loaded;
         } else {
-          // Database leeg — seed categorieën inladen en opslaan
+          // Database leeg. Seeds alleen lokaal tonen. Opslaan is een admin-actie,
+          // anders doet elke bezoeker PUT /api/categories en krijgt 401.
           categories = SEED_CATEGORIES.slice();
-          await saveCategories();
+          if(adminSessionActive()) await saveCategories();
         }
       } else {
         categories = SEED_CATEGORIES.slice();
-        await saveCategories();
+        if(adminSessionActive()) await saveCategories();
       }
     } catch(e){
       categories = SEED_CATEGORIES.slice();
@@ -12612,7 +12643,19 @@
   loadLeads();
   loadNewsletter();
 
-  // Railway: herstel admin-sessie van opgeslagen token
+  async function refreshAdminData(){
+    if(!adminSessionActive()) return;
+    var jobs = [loadLeads(), loadNewsletter(), loadCalcConfig(), loadWebhook(), loadAbCta(), loadCalendly(), loadNewsletterApi(), loadPageContent(), loadFaqItems(), loadSiteteksten()];
+    if(typeof loadGa4Id === 'function') jobs.push(loadGa4Id());
+    try{ await Promise.all(jobs); }
+    catch(e){ /* admin-paneel laadt wat lukt */ }
+    if(typeof renderLeadAdmin === 'function') renderLeadAdmin();
+    if(typeof renderNewsletterAdmin === 'function') renderNewsletterAdmin();
+  }
+
+  // Railway: herstel admin-sessie van opgeslagen token.
+  // Pas na een geslaagde verify laden we beheerdata. Een lege of ongeldige
+  // sessie doet hier geen enkel verzoek.
   if(BACKEND_URL && _railwayToken){
     (async function(){
       try{
@@ -12625,8 +12668,8 @@
           var vd = await verifyRes.json();
           if(vd.ok){
             isAdmin = true;
-            // Toon admin-link discreet in nav als sessie nog geldig is
             console.info('Admin-sessie hersteld vanuit token.');
+            refreshAdminData();
           } else {
             _railwayToken = ''; sessionStorage.removeItem('_rwt');
           }
@@ -12851,7 +12894,7 @@
     var loginOk = false;
 
     if(BACKEND_URL){
-      // Railway-modus: authenticeer via de API
+      // Railway-modus: authenticeer via de API. Geen wachtwoord in de pagina.
       loginOk = await railwayLogin(val);
       if(!loginOk){
         errorEl.textContent = 'Onjuist wachtwoord of verbindingsprobleem.';
@@ -12860,8 +12903,10 @@
         return;
       }
     } else {
-      // HTML-modus: lokale wachtwoordcheck (demo-only)
-      loginOk = (val === ADMIN_PASSWORD);
+      errorEl.textContent = 'Inloggen kan alleen via de server.';
+      errorEl.style.display = 'block';
+      loginBtn.disabled = false;
+      return;
     }
 
     if(loginOk){
@@ -12874,6 +12919,7 @@
       renderCalcConfigAdmin();
       renderBulkCatPanel();
       showView('admin-view');
+      refreshAdminData();
     } else {
       errorEl.textContent = 'Onjuist wachtwoord.';
       errorEl.style.display = 'block';
@@ -13590,14 +13636,15 @@
     var saveBtn = document.getElementById('ga4-save-btn');
     var status  = document.getElementById('ga4-status');
 
-    async function loadGa4Id(){
+    loadGa4Id = async function(){
       var fromPage = window.WHK_PUBLIC && window.WHK_PUBLIC.ga4Id;
       if(fromPage) injectGa4(fromPage);
+      if(!adminSessionActive()) return;
       try{
         var res = await storageGet(GA4_STORAGE_KEY, true);
         if(res && res.value){ if(input) input.value = res.value; injectGa4(res.value); }
       } catch(e){}
-    }
+    };
 
     function injectGa4(id){
       if(!id || !id.match(/^G-/)) return;
@@ -14201,6 +14248,7 @@
   async function loadCalendly(){
     var fromPage = window.WHK_PUBLIC && window.WHK_PUBLIC.calendlyUrl;
     if(fromPage) placeCalendlyButtons(fromPage);
+    if(!adminSessionActive()) return;
     try{
       var r = await storageGet(CALENDLY_KEY, true);
       if(r && r.value){
