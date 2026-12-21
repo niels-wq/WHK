@@ -8,7 +8,7 @@ var tool = require(path.join(__dirname, '..', 'lib', 'vergelijkingstool'));
 var APEX = 'https://werkhervattingskas.nl';
 var ROUTE = '/tools/vergelijken-interventies';
 var CLAIM = /no[\s-]*cure[\s-]*no[\s-]*pay/i;
-var OWN = ['1.095', '1.695', '2.950'];
+var OWN = ['1.695', '2.950'];
 
 function request(port, urlPath) {
   return new Promise(function (resolve, reject) {

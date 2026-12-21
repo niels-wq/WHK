@@ -13,9 +13,9 @@ const app = require('../server');
 chat.setComplete(function (payload) {
   const sys = payload.messages[0].content;
   const last = payload.messages[payload.messages.length - 1].content;
-  if (/CONTACT_GEGEVEN: ja/.test(sys)) {
+  if (/CONTACT_GEGEVEN: ja\./.test(sys)) {
     return Promise.resolve({
-      reply: 'Dank u. Op de tarievenpagina staat een arbeidsdeskundig onderzoek voor € 1.095 (standaard) of € 1.295 (geregistreerde arbeidsdeskundige). De controle van de WHK-beschikking is gratis. Bel 085-0870307 of app via WhatsApp, of laat uw gegevens achter.'
+      reply: 'Dank u. Ik noteer uw gegevens.'
     });
   }
   if (/teruggebeld|offerte|kennismaking/i.test(last) && !/kost|prijs|tarief/i.test(last)) {
