@@ -19,7 +19,8 @@ var NEW_SLUGS = [
   'jaareinde-checklist-whk-voor-31-december',
   'sectorale-whk-premie-2027',
   'bezwaar-wia-besluit-werkgever',
-  'kabinetsplannen-re-integratiemarkt'
+  'kabinetsplannen-re-integratiemarkt',
+  'loonsanctie-spoor-2-rechtspraak'
 ];
 var ROUND_SLUGS = [
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -74,6 +75,9 @@ var BACKLINKS = {
   ],
   'kabinetsplannen-re-integratiemarkt': [
     'loondoorbetaling-bij-ziekte-scenarios-mkb.md'
+  ],
+  'loonsanctie-spoor-2-rechtspraak': [
+    'wia-herstelactie-en-60-plusmaatregel-werkgevers.md'
   ]
 };
 var REQUIRED_LINKS = [
