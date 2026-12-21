@@ -20,7 +20,8 @@ var NEW_SLUGS = [
   'sectorale-whk-premie-2027',
   'bezwaar-wia-besluit-werkgever',
   'kabinetsplannen-re-integratiemarkt',
-  'loonsanctie-spoor-2-rechtspraak'
+  'loonsanctie-spoor-2-rechtspraak',
+  'spoor-2-en-bezwaar-werkgever'
 ];
 var ROUND_SLUGS = [
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -78,6 +79,9 @@ var BACKLINKS = {
   ],
   'loonsanctie-spoor-2-rechtspraak': [
     'wia-herstelactie-en-60-plusmaatregel-werkgevers.md'
+  ],
+  'spoor-2-en-bezwaar-werkgever': [
+    'bezwaar-maken-bij-het-uwv.md'
   ]
 };
 var REQUIRED_LINKS = [

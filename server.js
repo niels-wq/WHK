@@ -1034,6 +1034,7 @@ app.get('/llms.txt', (req, res) => {
 - [Premieverhoging na een WGA-instroom](${u}/blog/whk-premieverhoging-na-een-wga-instroom-rekenvoorbeeld-mkb): rekenvoorbeeld voor een middelgroot mkb.
 - [Bezwaar maken bij het UWV](${u}/blog/bezwaar-maken-bij-het-uwv): termijn, stappen en wanneer een bezwaarschrift loont.
 - [Bezwaar WIA-besluit als werkgever](${u}/blog/bezwaar-wia-besluit-werkgever): wanneer bezwaar de mate verlaagt, en waar het procesbelang ophoudt.
+- [Spoor 2 en bezwaar in 2026](${u}/blog/spoor-2-en-bezwaar-werkgever): waarom een foutieve WIA-instroom lang blijft staan, en wat de rechter van spoor 2 en van bezwaar vraagt.
 - [UWV herbeoordeling 2026](${u}/blog/uwv-herbeoordeling-2026): wanneer een herbeoordeling nog aan de orde is.
 - [WGA-lasten beheersen: herbeoordeling en urenbeperking](${u}/blog/wga-lasten-herbeoordeling-urenbeperking): twee uitspraken uit 2026 over een herbeoordeling op verzoek van de werkgever, de urenbeperking van 25 uur en het verschil tussen uitkering en Whk-premie.
 - [Loonsanctie door spoor 2](${u}/blog/loonsanctie-spoor-2-rechtspraak): acht uitspraken uit 2025 en 2026 over te laat starten, de bedrijfsarts en de no-riskpolis.
