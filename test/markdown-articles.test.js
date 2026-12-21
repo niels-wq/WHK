@@ -18,7 +18,8 @@ var NEW_SLUGS = [
   'correctiefactor-whk-onvolledige-periode',
   'jaareinde-checklist-whk-voor-31-december',
   'sectorale-whk-premie-2027',
-  'bezwaar-wia-besluit-werkgever'
+  'bezwaar-wia-besluit-werkgever',
+  'kabinetsplannen-re-integratiemarkt'
 ];
 var ROUND_SLUGS = [
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -70,6 +71,9 @@ var BACKLINKS = {
   ],
   'bezwaar-wia-besluit-werkgever': [
     'bezwaar-maken-bij-het-uwv.md'
+  ],
+  'kabinetsplannen-re-integratiemarkt': [
+    'loondoorbetaling-bij-ziekte-scenarios-mkb.md'
   ]
 };
 var REQUIRED_LINKS = [
