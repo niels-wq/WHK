@@ -959,6 +959,7 @@ app.get('/llms.txt', (req, res) => {
 - [LKV-deadlines](${u}/blog/lkv-deadlines-kalender-werkgever): kalender voor de voorlopige berekening, correcties en de definitieve beschikking.
 - [ZW-eigenrisicodrager checklist](${u}/blog/zw-eigenrisicodrager-checklist): voorwaarden, aanvraag en wat je checkt vóór je overstapt.
 - [Compensatie transitievergoeding aanvragen](${u}/blog/compensatie-transitievergoeding-na-2-jaar-ziekte): aanvraag bij het UWV binnen 6 maanden na volledige betaling, met stukken, plafond en bezwaar. Het maximum is in 2026 € 102.000 bruto bij een einde op of na 1 januari 2026. Afschaffing is een kabinetsvoornemen per 1 januari 2028 en nog geen wet.
+- [Wijzigingen per 1 januari 2027](${u}/blog/veranderingen-1-januari-2027-wia-zw-lkv): WIA- en ZW-uitkeringen +2,05%, arbeidskorting over een doorbetaalde uitkering, overdraagbaar LKV en transitievergoeding tot € 106.000.
 
 ## Optional
 
