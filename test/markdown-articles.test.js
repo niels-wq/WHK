@@ -21,7 +21,8 @@ var NEW_SLUGS = [
   'bezwaar-wia-besluit-werkgever',
   'kabinetsplannen-re-integratiemarkt',
   'loonsanctie-spoor-2-rechtspraak',
-  'spoor-2-en-bezwaar-werkgever'
+  'spoor-2-en-bezwaar-werkgever',
+  'herbeoordeling-wia-wachttijd-dwangsom'
 ];
 var ROUND_SLUGS = [
   'kleine-middelgrote-grote-werkgever-whk-2027',
@@ -82,6 +83,9 @@ var BACKLINKS = {
   ],
   'spoor-2-en-bezwaar-werkgever': [
     'bezwaar-maken-bij-het-uwv.md'
+  ],
+  'herbeoordeling-wia-wachttijd-dwangsom': [
+    'uwv-herbeoordeling-2026.md'
   ]
 };
 var REQUIRED_LINKS = [

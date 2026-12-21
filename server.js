@@ -1038,6 +1038,7 @@ app.get('/llms.txt', (req, res) => {
 - [UWV herbeoordeling 2026](${u}/blog/uwv-herbeoordeling-2026): wanneer een herbeoordeling nog aan de orde is.
 - [WGA-lasten beheersen: herbeoordeling en urenbeperking](${u}/blog/wga-lasten-herbeoordeling-urenbeperking): twee uitspraken uit 2026 over een herbeoordeling op verzoek van de werkgever, de urenbeperking van 25 uur en het verschil tussen uitkering en Whk-premie.
 - [Loonsanctie door spoor 2](${u}/blog/loonsanctie-spoor-2-rechtspraak): acht uitspraken uit 2025 en 2026 over te laat starten, de bedrijfsarts en de no-riskpolis.
+- [Herbeoordeling WIA: wachttijd en dwangsom](${u}/blog/herbeoordeling-wia-wachttijd-dwangsom): geen officieel cijfer boven twee jaar, en wat de rechter in 2026 doet als UWV niet beslist.
 - [No-riskpolis: 7 checkpunten](${u}/blog/no-riskpolis-7-checkpunten-voor-whk-beschikking): no-riskstatus controleren voordat de beschikking vaststaat.
 - [ERD terug naar de publieke premie](${u}/blog/erd-terug-naar-publiek-beslisboom-2026): beslisboom voor blijven of terug in 2026.
 - [ERD per 1 januari 2027](${u}/blog/erd-2027-aanvragen-voor-2-oktober): de aanvraagdeadline is verstreken. Check de beschikking en plan 1 oktober 2027.
