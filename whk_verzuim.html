@@ -6408,7 +6408,7 @@
     <div class="wrap" style="padding-top:44px;max-width:780px;">
       <div class="eyebrow">Juridisch</div>
       <h1 style="font-size:clamp(1.5rem,2.8vw,2.1rem);margin-bottom:16px;">Privacyverklaring</h1>
-      <p style="color:var(--ink-soft);margin-bottom:36px;">Versie: juni 2026 &mdash; werkhervattingskas.nl, een dienst van Matchvermogen</p>
+      <p style="color:var(--ink-soft);margin-bottom:36px;">Versie: december 2026, werkhervattingskas.nl, een dienst van Matchvermogen</p>
 
       <h2>Wie zijn wij?</h2>
       <p>Werkhervattingskas.nl is een dienst van Matchvermogen, gevestigd in Nederland. Wij bieden arbeidsdeskundig advies, WHK-beschikking controle, re-integratiediensten en aanverwante dienstverlening aan werkgevers. U kunt contact opnemen via info@werkhervattingskas.nl.</p>
@@ -6425,15 +6425,16 @@
       <h2>Op welke grondslag verwerken wij uw gegevens?</h2>
       <ul>
         <li><strong>Uitvoering overeenkomst</strong> — voor alle verwerkingen die noodzakelijk zijn voor de uitvoering van onze dienstverlening.</li>
-        <li><strong>Gerechtvaardigd belang</strong> — voor het bijhouden van contactgegevens van leads en het verbeteren van onze dienstverlening.</li>
+        <li><strong>Gerechtvaardigd belang</strong> voor het behandelen van contactaanvragen die per e-mail binnenkomen en het verbeteren van onze dienstverlening.</li>
         <li><strong>Toestemming</strong> — voor het versturen van de nieuwsbrief en voor analytische cookies. U kunt uw toestemming te allen tijde intrekken.</li>
       </ul>
 
       <h2>Hoe lang bewaren wij uw gegevens?</h2>
       <ul>
-        <li>Contactgegevens van terugbelverzoeken: maximaal 12 maanden na het laatste contact, of korter als u verwijdering verzoekt.</li>
+        <li>Formulierinzendingen van deze website (leads, terugbelverzoeken, scans, offerteaanvragen, uploads en nieuwsbriefaanmeldingen) worden niet lokaal opgeslagen. Ze gaan direct per e-mail naar Matchvermogen.</li>
+        <li>Contactgegevens in die mailbox: maximaal 12 maanden na het laatste contact, of korter als u verwijdering verzoekt.</li>
         <li>WHK-beschikkingsdata: worden na afronding van de opdracht verwijderd, tenzij u schriftelijk verzoekt om bewaring voor vervolgtrajecten.</li>
-        <li>Nieuwsbriefaanmeldingen: tot het moment van uitschrijving.</li>
+        <li>Nieuwsbriefaanmeldingen: tot het moment van uitschrijving, in de mailbox van Matchvermogen.</li>
         <li>Wettelijke bewaarplicht: bepaalde gegevens bewaren wij langer indien een wettelijke bewaarplicht van toepassing is (bijv. boekhoudkundige gegevens: 7 jaar).</li>
       </ul>
 
@@ -6830,8 +6831,8 @@
         <div class="admin-panel">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
             <h3 style="margin:0;flex:1;">Binnengekomen leads</h3>
-            <button class="btn btn-ghost btn-sm" id="export-leads-csv-btn" type="button">⬇ CSV exporteren</button>
           </div>
+          <p class="hint" style="margin-bottom:14px;">Leads en contractaanvragen worden niet lokaal opgeslagen. Nieuwe inzendingen gaan direct per e-mail naar info@matchvermogen.nl.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <select id="admin-lead-source-filter" style="padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-s);font-size:0.86rem;">
               <option value="">Alle bronnen</option>
@@ -6852,7 +6853,6 @@
         <div class="admin-panel" style="margin-top:20px;">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
             <h3 style="margin:0;flex:1;">Nieuwsbrief-aanmeldingen</h3>
-            <button class="btn btn-ghost btn-sm" id="export-newsletter-csv-btn" type="button">⬇ CSV exporteren</button>
           </div>
           <div id="admin-newsletter-list"></div>
         </div>
@@ -7240,7 +7240,6 @@
           <h4 style="font-size:0.95rem;margin-bottom:10px;">Exporteren</h4>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
             <button class="btn btn-savings" id="backup-export-all-btn" type="button">📦 Volledige export (JSON)</button>
-            <button class="btn btn-ghost" id="backup-export-leads-btn" type="button">📞 Leads exporteren (CSV)</button>
             <button class="btn btn-ghost" id="backup-export-posts-btn" type="button">📝 Artikelen exporteren (JSON)</button>
           </div>
 
@@ -7253,7 +7252,7 @@
           <p class="hint" id="backup-import-status" style="margin-top:8px;"></p>
 
           <div style="background:var(--gold-soft);border:1px solid var(--gold);border-radius:var(--radius-s);padding:14px 16px;margin-top:20px;font-size:0.84rem;">
-            <strong>⚠ Let op bij importeren:</strong> bestaande artikelen, leads en instellingen worden overschreven door de geïmporteerde data. Maak altijd eerst een export voordat u importeert.
+            <strong>Let op bij importeren:</strong> bestaande artikelen en instellingen worden overschreven door de geïmporteerde data. Leads en nieuwsbriefaanmeldingen worden niet geimporteerd, omdat die niet lokaal worden opgeslagen. Maak altijd eerst een export voordat u importeert.
           </div>
 
           <h4 style="font-size:0.95rem;margin:24px 0 10px;">Automatische backup-herinnering</h4>
@@ -7818,12 +7817,14 @@
     var email = (document.getElementById('faq-vraag-email') || {value:''}).value.trim();
     var classified = classifyLeadFields({ name: naam, phone: tel, email: email, honeypot: hpVal('faq-honeypot') });
     if(!classified.ok){ markContactError(['faq-vraag-naam','faq-vraag-tel','faq-vraag-email']); return; }
-    addLead(naam, tel, 'faq-inline-vraag', '', email, hpVal('faq-honeypot'));
-    var ok = document.getElementById('faq-vraag-ok');
-    if(ok) ok.style.display = 'block';
-    document.getElementById('faq-vraag-naam').value = '';
-    document.getElementById('faq-vraag-tel').value  = '';
-    if(document.getElementById('faq-vraag-email')) document.getElementById('faq-vraag-email').value = '';
+    addLead(naam, tel, 'faq-inline-vraag', '', email, hpVal('faq-honeypot')).then(function(out){
+      if(!out || !out.ok){ alert((out && out.error) || LEAD_FAIL); return; }
+      var ok = document.getElementById('faq-vraag-ok');
+      if(ok) ok.style.display = 'block';
+      document.getElementById('faq-vraag-naam').value = '';
+      document.getElementById('faq-vraag-tel').value  = '';
+      if(document.getElementById('faq-vraag-email')) document.getElementById('faq-vraag-email').value = '';
+    });
   }
 
   document.querySelectorAll('[data-step-target]').forEach(function(btn){
@@ -8044,9 +8045,15 @@
       var naam = reportTbForm ? (reportTbForm._naam || '') : '';
       var tel  = reportTbForm ? (reportTbForm._tel  || '') : '';
       var email = reportTbForm ? (reportTbForm._email || '') : '';
-      addLead(naam, tel, 'rapport-terugbel:' + selectedSlot, '', email, reportTbForm ? reportTbForm._hp : '');
-      if(reportStep2) reportStep2.style.display = 'none';
-      if(reportTbOk)  reportTbOk.style.display = 'block';
+      addLead(naam, tel, 'rapport-terugbel:' + selectedSlot, '', email, reportTbForm ? reportTbForm._hp : '').then(function(out){
+        if(!out || !out.ok){
+          if(reportStep2) reportStep2.style.display = 'block';
+          alert((out && out.error) || LEAD_FAIL);
+          return;
+        }
+        if(reportStep2) reportStep2.style.display = 'none';
+        if(reportTbOk)  reportTbOk.style.display = 'block';
+      });
     });
   });
 
@@ -8074,31 +8081,31 @@
       if(!classified.ok){ markContactError(['lm-naam','lm-email','lm-tel']); return; }
       if(document.getElementById('lm-naam')) document.getElementById('lm-naam').style.borderColor='';
       if(document.getElementById('lm-email')) document.getElementById('lm-email').style.borderColor='';
-      addNewsletterSub(email, hpVal('lm-honeypot'));
-      addLead(naam, tel, 'lead-magnet-checklist', '', email, hpVal('lm-honeypot'));
-      trackEvent('lead_magnet_converted');
-      // Doorsturen naar de checklistpagina
-      window.open('/whk_checklist.html', '_blank');
-      // Download checklist als HTML-bestand
-      var html = '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>WHK-checklist voor werkgevers</title>'
-        + '<style>body{font-family:Georgia,serif;max-width:680px;margin:40px auto;padding:0 24px;color:#11192B;line-height:1.65;}h1{font-size:1.5rem;border-bottom:3px solid #1C6E4A;padding-bottom:10px;}h2{font-size:1rem;margin-top:28px;color:#A23E2C;}li{margin-bottom:10px;}footer{margin-top:40px;font-size:0.84rem;color:#777;border-top:1px solid #ddd;padding-top:14px;}</style></head><body>'
-        + '<h' + '1>WHK-checklist: 5 veelgemaakte fouten</h' + '1><p><em>Opgesteld door Niels Alderding &mdash; arbeidsdeskundige &amp; WHK-bezwaarspecialist &mdash; werkhervattingskas.nl</em></p>'
-        + '<h2>1. Ex-medewerkers staan nog in uw beschikking</h2><p>Controleer jaarlijks of elk persoon in uw WHK-beschikking nog terecht aan u is verbonden. Ex-medewerkers die daarna elders werkten of hersteld zijn, horen er niet meer in.</p>'
-        + '<ul><li>☐ Vergelijk de namen in uw beschikking met uw personeelsbestand</li><li>☐ Controleer de uitstroomdatum per persoon</li><li>☐ Maak bezwaar als iemand er onterecht in staat</li></ul>'
-        + '<h2>2. No-riskpolissen niet gecheckt</h2><p>Bij ziekmelding van een medewerker met een no-riskstatus heeft u recht op ZW-compensatie &mdash; maar u moet dit zelf melden bij het UWV.</p>'
-        + '<ul><li>☐ Vraag bij elke ziekmelding na of de medewerker een uitkerings- of doelgroepverleden heeft</li><li>☐ Meld de ziekte tijdig bij het UWV</li></ul>'
-        + '<h2>3. LKV niet aangevraagd</h2><p>Het loonkostenvoordeel geeft u tot €6.000 per jaar per medewerker. De aanvraag is termijngebonden.</p>'
-        + '<ul><li>☐ Check bij elke nieuwe medewerker of LKV van toepassing is</li><li>☐ Dien de aanvraag in vóór einde eerste kalenderjaar na indiensttreding</li></ul>'
-        + '<h2>4. Bezwaartermijn laten verlopen</h2><p>Na ontvangst van uw WHK-beschikking heeft u 6 weken om bezwaar te maken. Daarna vervalt uw recht definitief.</p>'
-        + '<ul><li>☐ Noteer de dagtekening direct in uw agenda</li><li>☐ Plan een controle in binnen 4 weken na ontvangst</li></ul>'
-        + '<h2>5. Interventies boven markttarief inkopen</h2><p>Arbeidsdeskundig onderzoek, coaching en tweede spoor worden soms 30-50% boven marktnorm ingekocht.</p>'
-        + '<ul><li>☐ Vergelijk uw tarief via de tariefchecker op werkhervattingskas.nl</li><li>☐ Vraag bij 5+ trajecten altijd om staffelkorting</li></ul>'
-        + '<footer>Doe de gratis WHK-check op <strong>werkhervattingskas.nl</strong> &mdash; volledig vrijblijvend, resultaat binnen 15 minuten.</footer></body></html>';
-      var blob = new Blob([html], {type:'text/html'});
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'WHK-checklist-werkgevers.html';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      addLead(naam, tel, 'lead-magnet-checklist', '', email, hpVal('lm-honeypot')).then(function(out){
+        if(!out || !out.ok){ alert((out && out.error) || LEAD_FAIL); return; }
+        addNewsletterSub(email, hpVal('lm-honeypot'));
+        trackEvent('lead_magnet_converted');
+        window.open('/whk_checklist.html', '_blank');
+        var html = '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>WHK-checklist voor werkgevers</title>'
+          + '<style>body{font-family:Georgia,serif;max-width:680px;margin:40px auto;padding:0 24px;color:#11192B;line-height:1.65;}h1{font-size:1.5rem;border-bottom:3px solid #1C6E4A;padding-bottom:10px;}h2{font-size:1rem;margin-top:28px;color:#A23E2C;}li{margin-bottom:10px;}footer{margin-top:40px;font-size:0.84rem;color:#777;border-top:1px solid #ddd;padding-top:14px;}</style></head><body>'
+          + '<h' + '1>WHK-checklist: 5 veelgemaakte fouten</h' + '1><p><em>Opgesteld door Niels Alderding &mdash; arbeidsdeskundige &amp; WHK-bezwaarspecialist &mdash; werkhervattingskas.nl</em></p>'
+          + '<h2>1. Ex-medewerkers staan nog in uw beschikking</h2><p>Controleer jaarlijks of elk persoon in uw WHK-beschikking nog terecht aan u is verbonden. Ex-medewerkers die daarna elders werkten of hersteld zijn, horen er niet meer in.</p>'
+          + '<ul><li>☐ Vergelijk de namen in uw beschikking met uw personeelsbestand</li><li>☐ Controleer de uitstroomdatum per persoon</li><li>☐ Maak bezwaar als iemand er onterecht in staat</li></ul>'
+          + '<h2>2. No-riskpolissen niet gecheckt</h2><p>Bij ziekmelding van een medewerker met een no-riskstatus heeft u recht op ZW-compensatie &mdash; maar u moet dit zelf melden bij het UWV.</p>'
+          + '<ul><li>☐ Vraag bij elke ziekmelding na of de medewerker een uitkerings- of doelgroepverleden heeft</li><li>☐ Meld de ziekte tijdig bij het UWV</li></ul>'
+          + '<h2>3. LKV niet aangevraagd</h2><p>Het loonkostenvoordeel geeft u tot €6.000 per jaar per medewerker. De aanvraag is termijngebonden.</p>'
+          + '<ul><li>☐ Check bij elke nieuwe medewerker of LKV van toepassing is</li><li>☐ Dien de aanvraag in vóór einde eerste kalenderjaar na indiensttreding</li></ul>'
+          + '<h2>4. Bezwaartermijn laten verlopen</h2><p>Na ontvangst van uw WHK-beschikking heeft u 6 weken om bezwaar te maken. Daarna vervalt uw recht definitief.</p>'
+          + '<ul><li>☐ Noteer de dagtekening direct in uw agenda</li><li>☐ Plan een controle in binnen 4 weken na ontvangst</li></ul>'
+          + '<h2>5. Interventies boven markttarief inkopen</h2><p>Arbeidsdeskundig onderzoek, coaching en tweede spoor worden soms 30-50% boven marktnorm ingekocht.</p>'
+          + '<ul><li>☐ Vergelijk uw tarief via de tariefchecker op werkhervattingskas.nl</li><li>☐ Vraag bij 5+ trajecten altijd om staffelkorting</li></ul>'
+          + '<footer>Doe de gratis WHK-check op <strong>werkhervattingskas.nl</strong> &mdash; volledig vrijblijvend, resultaat binnen 15 minuten.</footer></body></html>';
+        var blob = new Blob([html], {type:'text/html'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'WHK-checklist-werkgevers.html';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      });
     });
   }
 
@@ -8164,8 +8171,14 @@
       return;
     }
     errorEl.style.display = 'none';
-    addLead(naam, telefoon, 'calculator', '', email, hpVal('calc-honeypot'));
-    showResults();
+    addLead(naam, telefoon, 'calculator', '', email, hpVal('calc-honeypot')).then(function(out){
+      if(!out || !out.ok){
+        errorEl.style.display = 'block';
+        errorEl.textContent = (out && out.error) || LEAD_FAIL;
+        return;
+      }
+      showResults();
+    });
   });
 
   (document.getElementById('back-to-calc')||{addEventListener:function(){}}).addEventListener('click', function(){
@@ -8228,21 +8241,42 @@
   });
   dropZone.addEventListener('dragover', function(e){ e.preventDefault(); dropZone.classList.add('over'); });
   dropZone.addEventListener('dragleave', function(){ dropZone.classList.remove('over'); });
-  function handleFile(name){
+  function handleFile(file){
     var fields = uploadFields();
     var classified = uploadContactOk();
     if(!classified) return;
+    var name = file && file.name ? file.name : 'beschikking';
     dropZone.classList.remove('over');
-    dropZone.classList.add('done');
-    dropLabel.textContent = '"' + name + '" toegevoegd — we controleren binnen 48 uur.';
-    addLead(fields.name, fields.phone, 'beschikking-upload', 'Bestand: ' + name, fields.email, fields.honeypot);
+    function sendUpload(attachment){
+      addLead(fields.name, fields.phone, 'beschikking-upload', 'Bestand: ' + name, fields.email, fields.honeypot, attachment).then(function(out){
+        if(!out || !out.ok){
+          dropZone.classList.remove('done');
+          dropLabel.textContent = (out && out.error) || LEAD_FAIL;
+          return;
+        }
+        dropZone.classList.add('done');
+        dropLabel.textContent = '"' + name + '" is doorgestuurd. We controleren binnen 48 uur.';
+      });
+    }
+    if(file && typeof FileReader !== 'undefined' && file.size && file.size <= 4 * 1024 * 1024){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var raw = String(reader.result || '');
+        var comma = raw.indexOf(',');
+        sendUpload({ filename: name, content: comma === -1 ? raw : raw.slice(comma + 1) });
+      };
+      reader.onerror = function(){ sendUpload(null); };
+      reader.readAsDataURL(file);
+    } else {
+      sendUpload(null);
+    }
   }
   dropZone.addEventListener('drop', function(e){
     e.preventDefault();
-    if(e.dataTransfer.files.length){ handleFile(e.dataTransfer.files[0].name); }
+    if(e.dataTransfer.files.length){ handleFile(e.dataTransfer.files[0]); }
   });
   fileInput.addEventListener('change', function(){
-    if(fileInput.files.length){ handleFile(fileInput.files[0].name); }
+    if(fileInput.files.length){ handleFile(fileInput.files[0]); }
   });
   }
 
@@ -8265,9 +8299,12 @@
     if(document.getElementById('fb-email')) document.getElementById('fb-email').style.borderColor = '';
 
     var source = 'footer-terugbel' + (onderwerp ? ':' + onderwerp : '');
-    addLead(naam, tel, source, '', email, hpVal('fb-honeypot'));
-    document.getElementById('fb-ok').style.display = 'block';
-    this.reset();
+    var form = this;
+    addLead(naam, tel, source, '', email, hpVal('fb-honeypot')).then(function(out){
+      if(!out || !out.ok){ alert((out && out.error) || LEAD_FAIL); return; }
+      document.getElementById('fb-ok').style.display = 'block';
+      form.reset();
+    });
   });
 
   // ---- newsletter footer form ----
@@ -8278,9 +8315,12 @@
     if(!email) return;
     var hp = hpVal('nl-honeypot');
     if(hp) e.stopImmediatePropagation();
-    addNewsletterSub(email, hp);
-    document.getElementById('nl-ok').style.display = 'block';
-    this.reset();
+    var form = this;
+    addNewsletterSub(email, hp).then(function(out){
+      if(!out || !out.ok){ alert((out && out.error) || LEAD_FAIL); return; }
+      document.getElementById('nl-ok').style.display = 'block';
+      form.reset();
+    });
   });
 
   // ---- modals ----
@@ -8346,20 +8386,25 @@
       var paginaNaam = (typeof activeViewId !== 'undefined' ? activeViewId : 'onbekend').replace('-view', '');
       var source = 'terugbel-modal' + (onderwerp ? ':' + onderwerp : '') + ':' + slot;
       var message = 'Pagina: ' + paginaNaam + ' | Tijdstip: ' + slot;
-      addLead(naam, tel, source, message, email, submitBtn._hp);
-      document.getElementById('modal-tb-step2').style.display = 'none';
-      document.getElementById('m-ok').style.display = 'block';
-      // Reset voor volgende keer
-      setTimeout(function(){
-        document.getElementById('m-naam').value = '';
-        document.getElementById('m-tel').value = '';
-        if(document.getElementById('m-email')) document.getElementById('m-email').value = '';
-        if(document.getElementById('m-onderwerp')) document.getElementById('m-onderwerp').value = '';
-        document.getElementById('modal-tb-step1').style.display = 'block';
+      addLead(naam, tel, source, message, email, submitBtn._hp).then(function(out){
+        if(!out || !out.ok){
+          document.getElementById('modal-tb-step2').style.display = 'block';
+          alert((out && out.error) || LEAD_FAIL);
+          return;
+        }
         document.getElementById('modal-tb-step2').style.display = 'none';
-        document.getElementById('m-ok').style.display = 'none';
-        document.querySelectorAll('.modal-slot').forEach(function(b){ b.classList.remove('selected'); });
-      }, 4000);
+        document.getElementById('m-ok').style.display = 'block';
+        setTimeout(function(){
+          document.getElementById('m-naam').value = '';
+          document.getElementById('m-tel').value = '';
+          if(document.getElementById('m-email')) document.getElementById('m-email').value = '';
+          if(document.getElementById('m-onderwerp')) document.getElementById('m-onderwerp').value = '';
+          document.getElementById('modal-tb-step1').style.display = 'block';
+          document.getElementById('modal-tb-step2').style.display = 'none';
+          document.getElementById('m-ok').style.display = 'none';
+          document.querySelectorAll('.modal-slot').forEach(function(b){ b.classList.remove('selected'); });
+        }, 4000);
+      });
     });
   });
 
@@ -10787,11 +10832,13 @@
 
   // ---- ADMIN: leads ----
   var leads = [];
+  var LEAD_FAIL = 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel 085-0870307.';
+  var LEAD_STORE_NOTICE = 'Leads en contractaanvragen worden niet lokaal opgeslagen. Nieuwe inzendingen gaan direct per e-mail naar info@matchvermogen.nl.';
 
   async function loadLeads(){
+    leads = [];
     try{
-      var res = await storageGet('leads', true);
-      if(res && res.value) leads = JSON.parse(res.value);
+      await storageGet('leads', true);
     } catch(e){ leads = []; }
     renderLiveCounter();
   }
@@ -10810,55 +10857,46 @@
   }
 
   async function saveLeads(){
-    try{
-      await storageSet('leads', JSON.stringify(leads), true); 
-    } catch(e){ console.error('Opslaan van leads is mislukt', e); }
+    leads = [];
   }
 
-  async function addLead(name, phone, source, message, email, honeypot){
+  async function addLead(name, phone, source, message, email, honeypot, attachment){
     var classified = classifyLeadFields({ name: name, phone: phone, email: email, honeypot: honeypot });
     if(!classified.ok) return classified;
     var n = classified.lead || {};
-    var lead = {
-      id: 'lead_' + Date.now(),
-      name: n.name || String(name || '').trim(),
-      phone: n.phone || String(phone || '').trim(),
-      email: n.email || String(email || '').trim(),
-      source: source,
-      message: message || '',
-      createdAt: new Date().toISOString(),
-      status: classified.status || 'new'
-    };
     var spam = classified.status === 'spam' || !!honeypot;
-    if(!spam){
-      leads.unshift(lead);
-      await saveLeads();
+    if(spam) return classified;
+    if(!BACKEND_URL) return { ok: false, error: LEAD_FAIL };
+    try{
+      var payload = {
+        name: n.name || String(name || '').trim(),
+        phone: n.phone || String(phone || '').trim(),
+        email: n.email || String(email || '').trim(),
+        source: source,
+        message: message || '',
+        page: window.location.href,
+        website: honeypot || '',
+        whk_ts: formToken()
+      };
+      if(attachment && attachment.filename && attachment.content){
+        payload.attachmentFilename = attachment.filename;
+        payload.attachmentContent = attachment.content;
+      }
+      var res = await fetch(BACKEND_URL + '/api/lead/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      var data = {};
+      try { data = await res.json(); } catch(e) { data = {}; }
+      if(!res.ok || !data || data.ok === false){
+        return { ok: false, error: (data && data.error) || LEAD_FAIL };
+      }
       trackEvent('lead_submitted', source);
-      renderLiveCounter();
-      if(isAdmin) renderLeadAdmin();
+      return classified;
+    } catch(e){
+      return { ok: false, error: LEAD_FAIL };
     }
-    // Webhook-forwarding gebeurt server-side in /api/lead/notify.
-    // De webhook-URL hoort niet in de browser.
-
-    if(BACKEND_URL){
-      try{
-        fetch(BACKEND_URL + '/api/lead/notify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: lead.name,
-            phone: lead.phone,
-            email: lead.email,
-            source: source,
-            message: message,
-            page: window.location.href,
-            website: honeypot || '',
-            whk_ts: formToken()
-          })
-        });
-      } catch(e){ /* stille fout — lead is al opgeslagen */ }
-    }
-    return classified;
   }
 
   async function addReportRequest(email, source, summary, name, phone, honeypot){
@@ -10869,33 +10907,36 @@
   var newsletterSubs = [];
 
   async function loadNewsletter(){
+    newsletterSubs = [];
     try{
-      var res = await storageGet('newsletter:subscribers', true);
-      if(res && res.value) newsletterSubs = JSON.parse(res.value);
+      await storageGet('newsletter:subscribers', true);
     } catch(e){ newsletterSubs = []; }
   }
 
   async function saveNewsletter(){
-    try{
-      await storageSet('newsletter:subscribers', JSON.stringify(newsletterSubs), true); 
-    } catch(e){ console.error('Opslaan van nieuwsbrief-aanmelding is mislukt', e); }
+    newsletterSubs = [];
   }
 
   async function addNewsletterSub(email, honeypot){
     var hp = honeypot || hpVal('nl-honeypot');
-    if(BACKEND_URL){
-      try{
-        fetch(BACKEND_URL + '/api/newsletter', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, website: hp || '', whk_ts: formToken() })
-        });
-      } catch(e){}
+    if(hp) return { ok: true };
+    if(!BACKEND_URL) return { ok: false, error: LEAD_FAIL };
+    try{
+      var res = await fetch(BACKEND_URL + '/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, website: hp || '', whk_ts: formToken() })
+      });
+      var data = {};
+      try { data = await res.json(); } catch(e) { data = {}; }
+      if(!res.ok || !data || data.ok === false){
+        return { ok: false, error: (data && data.error) || LEAD_FAIL };
+      }
+      trackEvent('newsletter_signup');
+      return { ok: true };
+    } catch(e){
+      return { ok: false, error: LEAD_FAIL };
     }
-    if(hp) return;
-    newsletterSubs.unshift({ email: email, subscribedAt: new Date().toISOString() });
-    await saveNewsletter();
-    trackEvent('newsletter_signup');
   }
 
   function renderLeadAdmin(){
@@ -10920,7 +10961,7 @@
 
     el.innerHTML = '';
     if(!leads.length){
-      el.innerHTML = '<p class="hint">Nog geen leads binnengekomen.</p>';
+      el.innerHTML = '<p class="hint">' + LEAD_STORE_NOTICE + '</p>';
       return;
     }
     var filtered = selectedSource ? leads.filter(function(l){ return l.source === selectedSource; }) : leads;
@@ -10974,7 +11015,7 @@
     if(!el) return;
     el.innerHTML = '';
     if(!newsletterSubs.length){
-      el.innerHTML = '<p class="hint">Nog geen nieuwsbrief-aanmeldingen.</p>';
+      el.innerHTML = '<p class="hint">Nieuwsbriefaanmeldingen worden niet lokaal opgeslagen. Nieuwe aanmeldingen gaan direct per e-mail naar info@matchvermogen.nl.</p>';
       return;
     }
     var sortedSubs = newsletterSubs.slice().sort(function(a,b){ return new Date(b.subscribedAt) - new Date(a.subscribedAt); });
@@ -12308,21 +12349,26 @@
       }
       if(err) err.style.display = 'none';
       var summary = getSummaryFn ? getSummaryFn() : '';
-      addReportRequest(email, sourceLabel, summary, naam, '', hp ? hp.value : '');
-      ok.style.display = 'block';
-      if(nameInput){ nameInput.value = ''; nameInput.disabled = true; }
-      input.value = '';
-      input.disabled = true;
-      btn.disabled = true;
-      setTimeout(function(){
-        var a = document.createElement('a');
-        a.href = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
-          ? BACKEND_URL + '/whk_checklist.html'
-          : 'whk_checklist.html';
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.click();
-      }, 600);
+      addReportRequest(email, sourceLabel, summary, naam, '', hp ? hp.value : '').then(function(out){
+        if(!out || !out.ok){
+          if(err){ err.style.display = 'block'; err.textContent = (out && out.error) || LEAD_FAIL; }
+          return;
+        }
+        ok.style.display = 'block';
+        if(nameInput){ nameInput.value = ''; nameInput.disabled = true; }
+        input.value = '';
+        input.disabled = true;
+        btn.disabled = true;
+        setTimeout(function(){
+          var a = document.createElement('a');
+          a.href = (typeof BACKEND_URL !== 'undefined' && BACKEND_URL)
+            ? BACKEND_URL + '/whk_checklist.html'
+            : 'whk_checklist.html';
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.click();
+        }, 600);
+      });
     });
   }
 
@@ -13734,26 +13780,9 @@
     document.body.removeChild(a); URL.revokeObjectURL(url);
   }
 
-  var exportLeadsBtn = document.getElementById('export-leads-csv-btn');
-  if(exportLeadsBtn){
-    exportLeadsBtn.addEventListener('click', function(){
-      var rows = [['Naam','Telefoon','E-mail','Bron','Status','Datum']];
-      leads.forEach(function(l){
-        rows.push([l.name||'',l.phone||'',l.email||'',l.source||'',l.status||'new', new Date(l.createdAt).toLocaleDateString('nl-NL')]);
-      });
-      exportCsv(rows, 'leads-' + new Date().toISOString().slice(0,10) + '.csv');
-    });
-  }
-
   var exportNlBtn = document.getElementById('export-newsletter-csv-btn');
   if(exportNlBtn){
-    exportNlBtn.addEventListener('click', function(){
-      var rows = [['E-mailadres','Aangemeld op']];
-      newsletterSubs.forEach(function(s){
-        rows.push([s.email||'', new Date(s.subscribedAt).toLocaleDateString('nl-NL')]);
-      });
-      exportCsv(rows, 'nieuwsbrief-' + new Date().toISOString().slice(0,10) + '.csv');
-    });
+    exportNlBtn.style.display = 'none';
   }
 
   // ---- INHOUDSOPGAVE (TOC) IN BLOGPOST ----
@@ -13933,7 +13962,7 @@
       filterSel.value = selectedSource;
     }
     el.innerHTML = '';
-    if(!leads.length){ el.innerHTML = '<p class="hint">Nog geen leads binnengekomen.</p>'; return; }
+    if(!leads.length){ el.innerHTML = '<p class="hint">' + LEAD_STORE_NOTICE + '</p>'; return; }
     var filtered = selectedSource ? leads.filter(function(l){ return l.source === selectedSource; }) : leads;
     var statusSel = document.getElementById('admin-lead-status-filter');
     var selectedStatus = statusSel ? statusSel.value : '';
@@ -15303,8 +15332,6 @@ SELECT 'Schema aangemaakt op ' || NOW() AS status;
       exportedAt: new Date().toISOString(),
       posts:    posts,
       categories: (typeof categories !== 'undefined') ? categories : [],
-      leads:    leads,
-      newsletter: (typeof newsletterSubs !== 'undefined') ? newsletterSubs : [],
       siteteksten: SITETEKSTEN,
       calcConfig:  CALC_CONFIG
     };
@@ -15323,13 +15350,6 @@ SELECT 'Schema aangemaakt op ' || NOW() AS status;
   var backupExportBtn = document.getElementById('backup-export-all-btn');
   if(backupExportBtn) backupExportBtn.addEventListener('click', createFullBackup);
 
-  var backupExportLeadsBtn = document.getElementById('backup-export-leads-btn');
-  if(backupExportLeadsBtn){
-    backupExportLeadsBtn.addEventListener('click', function(){
-      var btn = document.getElementById('export-leads-csv-btn');
-      if(btn) btn.click(); // hergebruik bestaande CSV-export
-    });
-  }
 
   var backupExportPostsBtn = document.getElementById('backup-export-posts-btn');
   if(backupExportPostsBtn){
@@ -15373,15 +15393,13 @@ SELECT 'Schema aangemaakt op ' || NOW() AS status;
   if(backupImportBtn){
     backupImportBtn.addEventListener('click', function(){
       if(!selectedBackupFile) return;
-      if(!confirm('LET OP: bestaande artikelen, leads en instellingen worden overschreven. Doorgaan?')) return;
+      if(!confirm('LET OP: bestaande artikelen en instellingen worden overschreven. Doorgaan?')) return;
       var reader = new FileReader();
       reader.onload = async function(e){
         try{
           var data = JSON.parse(e.target.result);
           if(data.version !== 1){ throw new Error('Onbekend bestandsformaat'); }
           if(data.posts)       { posts      = data.posts;      await savePosts(); }
-          if(data.leads)       { leads      = data.leads;      await saveLeads(); }
-          if(data.newsletter)  { newsletterSubs = data.newsletter; await saveNewsletter(); }
           if(data.siteteksten) { Object.assign(SITETEKSTEN, data.siteteksten); await storageSet(SITETEKSTEN_KEY, JSON.stringify(SITETEKSTEN), true); applySiteteksten(); }
           if(data.calcConfig)  { Object.assign(CALC_CONFIG, data.calcConfig);  applyCalcConfig(); await storageSet('settings:calc_config', JSON.stringify(CALC_CONFIG), true); }
           if(backupImportStatus){ backupImportStatus.style.color = 'var(--savings)'; backupImportStatus.textContent = '\u2713 Import geslaagd. Pagina wordt ververst...'; }
@@ -15593,7 +15611,13 @@ SELECT 'Schema aangemaakt op ' || NOW() AS status;
       pfSubmitBtn.disabled = true;
       pfSubmitBtn.textContent = 'Versturen\u2026';
       var bericht = (type ? 'Rol: ' + type + ' | ' : '') + (vraag || '');
-      await addLead(naam, tel, 'partner-doorverwijzing', bericht, email, hpVal('pf-honeypot'));
+      var sent = await addLead(naam, tel, 'partner-doorverwijzing', bericht, email, hpVal('pf-honeypot'));
+      if(!sent || !sent.ok){
+        pfSubmitBtn.disabled = false;
+        pfSubmitBtn.textContent = 'Versturen';
+        alert((sent && sent.error) || LEAD_FAIL);
+        return;
+      }
       var st = document.getElementById('pf-status');
       if(st) st.style.display = 'block';
       pfSubmitBtn.style.display = 'none';
@@ -16010,11 +16034,13 @@ SELECT 'Schema aangemaakt op ' || NOW() AS status;
       }
       document.getElementById('ctrl-naam').style.borderColor='';
       document.getElementById('ctrl-email').style.borderColor='';
-      addLead(naam, '', 'controller-intermediair:' + rol + ':' + org, functie, email, hpVal('ctrl-honeypot'));
-      addNewsletterSub(email, hpVal('ctrl-honeypot'));
-      ctrlForm.style.display = 'none';
-      document.getElementById('ctrl-ok').style.display = 'block';
-      trackEvent('controller_signup', rol);
+      addLead(naam, '', 'controller-intermediair:' + rol + ':' + org, functie, email, hpVal('ctrl-honeypot')).then(function(out){
+        if(!out || !out.ok){ alert((out && out.error) || LEAD_FAIL); return; }
+        addNewsletterSub(email, hpVal('ctrl-honeypot'));
+        ctrlForm.style.display = 'none';
+        document.getElementById('ctrl-ok').style.display = 'block';
+        trackEvent('controller_signup', rol);
+      });
     });
   }
 

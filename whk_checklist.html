@@ -812,10 +812,24 @@ function submitCallback(){
       website: hp,
       whk_ts: (window.WHK_FORM_GUARD && window.WHK_FORM_GUARD.token) || ((document.querySelector('input[name="whk_ts"]') || {}).value || '')
     })
-  }).catch(function(){});
-
-  document.getElementById('callback-phone-wrap').style.display = 'none';
-  document.getElementById('callback-ok').style.display = 'block';
+  }).then(function(res){
+    return res.json().then(function(data){ return { ok: res.ok, data: data }; }).catch(function(){ return { ok: res.ok, data: {} }; });
+  }).then(function(out){
+    if(!out.ok || !out.data || out.data.ok === false){
+      if(err){
+        err.style.display = 'block';
+        err.textContent = (out.data && out.data.error) || 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel 085-0870307.';
+      }
+      return;
+    }
+    document.getElementById('callback-phone-wrap').style.display = 'none';
+    document.getElementById('callback-ok').style.display = 'block';
+  }).catch(function(){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel 085-0870307.';
+    }
+  });
 }
 </script>
 

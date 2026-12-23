@@ -21,18 +21,16 @@ const JWT_SECRET        = process.env.JWT_SECRET        || 'verander-dit-secret'
 // robots all use SITE_URL (apex).
 const SITE_URL          = (process.env.SITE_URL         || 'https://werkhervattingskas.nl').replace(/\/$/, '').replace('https://www.', 'https://');
 const PORT              = process.env.PORT              || 3000;
-const NOTIFICATION_EMAIL= process.env.NOTIFICATION_EMAIL|| 'info@matchvermogen.nl';
-const RESEND_API_KEY    = process.env.RESEND_API_KEY    || '';
 const FROM_EMAIL        = process.env.FROM_EMAIL        || 'noreply@werkhervattingskas.nl';
 const ARTICLES_DIR      = path.join(__dirname, 'content', 'articles');
 const leadGuard         = require('./lib/lead-guard');
 const spamGuard         = require('./lib/spam-guard');
-const markTestLead      = require('./lib/mark-test-lead');
 const routeHtml         = require('./lib/route-html');
 const blogImages        = require('./lib/blog-images');
 const securityHeaders   = require('./lib/security-headers');
-const capturedLeads     = [];
-const capturedNewsletter = [];
+const MAIL_FAIL_MSG     = 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel 085-0870307.';
+const LEAD_STORE_GONE   = 'Leads en contractaanvragen worden niet lokaal opgeslagen. Nieuwe inzendingen gaan direct per e-mail naar info@matchvermogen.nl.';
+const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 
 app.disable('x-powered-by');
 app.use(securityHeaders.securityHeaders);
@@ -74,23 +72,49 @@ app.use((req, res, next) => {
 
 // ================================================================
 // E-MAIL VIA RESEND API
+// Ontvanger is altijd info@matchvermogen.nl, tenzij NOTIFICATION_EMAIL
+// expliciet is gezet. Lege waarde valt terug op het vaste adres.
 // ================================================================
-const emailReady = !!RESEND_API_KEY;
-console.log(emailReady ? `E-mail geconfigureerd via Resend → ${NOTIFICATION_EMAIL}` : 'E-mail niet geconfigureerd — stel RESEND_API_KEY in als Railway variabele.');
+function notificationEmail() {
+  const configured = String(process.env.NOTIFICATION_EMAIL || '').trim();
+  return configured || 'info@matchvermogen.nl';
+}
 
 function resendApiKey() {
   return process.env.RESEND_API_KEY || '';
 }
 
-function sendResendEmail(to, subject, html) {
+function emailReady() {
+  return !!resendApiKey();
+}
+
+console.log(emailReady() ? 'E-mail geconfigureerd via Resend' : 'E-mail niet geconfigureerd. Stel RESEND_API_KEY in als Railway-variabele.');
+
+function htmlEsc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function sendResendEmail(to, subject, html, attachments) {
   return new Promise(function(resolve, reject) {
     const key = resendApiKey();
-    const body = JSON.stringify({
+    if (!key) {
+      const err = new Error('mail_niet_geconfigureerd');
+      err.code = 'mail_niet_geconfigureerd';
+      reject(err);
+      return;
+    }
+    const payload = {
       from: `werkhervattingskas.nl <${FROM_EMAIL}>`,
       to: [to],
       subject: subject,
       html: html
-    });
+    };
+    if (attachments && attachments.length) payload.attachments = attachments;
+    const body = JSON.stringify(payload);
     const req = https.request({
       hostname: 'api.resend.com',
       path: '/emails',
@@ -105,17 +129,38 @@ function sendResendEmail(to, subject, html) {
       res.on('data', function(chunk){ data += chunk; });
       res.on('end', function(){
         if(res.statusCode >= 200 && res.statusCode < 300) resolve(data);
-        else reject(new Error(`Resend status ${res.statusCode}: ${data}`));
+        else {
+          const err = new Error('resend_status_' + res.statusCode);
+          err.code = 'resend_status';
+          reject(err);
+        }
       });
     });
-    req.on('error', reject);
+    req.on('error', function() {
+      const err = new Error('resend_netwerk');
+      err.code = 'resend_netwerk';
+      reject(err);
+    });
     req.write(body);
     req.end();
   });
 }
 
-async function sendLeadEmail(lead) {
-  if (!resendApiKey()) return;
+function leadAttachment(body) {
+  const src = body && typeof body === 'object' ? body : {};
+  const rawName = String(src.attachmentFilename || src.filename || '').replace(/[/\\]/g, '').trim();
+  const content = String(src.attachmentContent || '').replace(/\s+/g, '');
+  if (!rawName || !content) return null;
+  if (!/\.(pdf|png|jpe?g|webp)$/i.test(rawName)) return null;
+  if (!/^[A-Za-z0-9+/]+=*$/.test(content)) return null;
+  let bytes = 0;
+  try { bytes = Buffer.from(content, 'base64').length; }
+  catch (e) { return null; }
+  if (!bytes || bytes > MAX_ATTACHMENT_BYTES) return null;
+  return { filename: rawName.slice(0, 120), content: content };
+}
+
+async function sendLeadEmail(lead, attachment) {
   const bronLabels = {
     'calculator':            'WHK-calculator op de homepage',
     'terugbel-modal':        'Terugbelformulier (modal)',
@@ -127,38 +172,43 @@ async function sendLeadEmail(lead) {
     'chat-bericht':          'Contactgegevens in de chat',
     'vergelijkingstool':     'Vergelijkingstool interventies',
     'whk-advies-generator':  'WHK-adviesgenerator',
+    'beschikking-upload':    'Upload WHK-beschikking',
+    'newsletter':            'Nieuwsbriefaanmelding',
   };
   const bron = bronLabels[lead.source] || lead.source || 'Onbekend';
   const tijdstip = new Date(lead.createdAt).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' });
+  const to = notificationEmail();
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;">
       <div style="background:#A23E2C;color:white;padding:20px 24px;border-radius:8px 8px 0 0;">
-        <h2 style="margin:0;font-size:1.1rem;">🔔 Nieuwe lead — werkhervattingskas.nl</h2>
+        <h2 style="margin:0;font-size:1.1rem;">Nieuwe lead via werkhervattingskas.nl</h2>
       </div>
       <div style="background:#f7f3ea;padding:20px 24px;border:1px solid #D7CBB0;border-top:none;border-radius:0 0 8px 8px;">
         <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-          <tr><td style="padding:8px 0;color:#666;width:120px;"><strong>Naam</strong></td><td style="padding:8px 0;">${lead.name || '—'}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>Telefoon</strong></td><td style="padding:8px 0;">${lead.phone || '—'}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>E-mail</strong></td><td style="padding:8px 0;">${lead.email || '—'}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>Bericht</strong></td><td style="padding:8px 0;">${lead.message || lead.summary || '—'}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>Pagina</strong></td><td style="padding:8px 0;">${lead.page || '—'}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>Formulier</strong></td><td style="padding:8px 0;">${bron}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;"><strong>Tijdstip</strong></td><td style="padding:8px 0;">${tijdstip}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;width:120px;"><strong>Naam</strong></td><td style="padding:8px 0;">${htmlEsc(lead.name || '')}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Telefoon</strong></td><td style="padding:8px 0;">${htmlEsc(lead.phone || '')}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>E-mail</strong></td><td style="padding:8px 0;">${htmlEsc(lead.email || '')}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Bericht</strong></td><td style="padding:8px 0;">${htmlEsc(lead.message || lead.summary || '')}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Pagina</strong></td><td style="padding:8px 0;">${htmlEsc(lead.page || '')}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Formulier</strong></td><td style="padding:8px 0;">${htmlEsc(bron)}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Tijdstip</strong></td><td style="padding:8px 0;">${htmlEsc(tijdstip)}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;"><strong>Bijlage</strong></td><td style="padding:8px 0;">${htmlEsc(attachment ? attachment.filename : 'geen')}</td></tr>
         </table>
         <div style="margin-top:16px;padding:12px 16px;background:white;border-radius:6px;border-left:4px solid #A23E2C;">
-          <p style="margin:0 0 8px;font-size:0.86rem;color:#666;">📌 Ga naar <a href="${SITE_URL}" style="color:#A23E2C;">werkhervattingskas.nl</a> → admin → Leads om de status bij te werken.</p>
+          <p style="margin:0 0 8px;font-size:0.86rem;color:#666;">Deze inzending is niet lokaal opgeslagen. Beantwoord de lead vanuit deze mailbox.</p>
           <p style="margin:0;font-size:0.86rem;color:#666;">Bellen: <a href="tel:+31850870307" style="color:#A23E2C;">085-0870307</a>. WhatsApp alleen via <a href="https://wa.me/31650213593" style="color:#A23E2C;">https://wa.me/31650213593</a>.</p>
         </div>
       </div>
     </div>`;
 
-  try {
-    await sendResendEmail(NOTIFICATION_EMAIL, `🔔 Nieuwe lead: ${lead.name || 'Anoniem'} via ${bron}`, html);
-    console.log(`E-mail verstuurd naar ${NOTIFICATION_EMAIL} voor lead: ${lead.name}`);
-  } catch (e) {
-    console.error('E-mail versturen mislukt:', e.message);
-  }
+  await sendResendEmail(
+    to,
+    'Nieuwe lead via ' + bron,
+    html,
+    attachment ? [attachment] : null
+  );
+  console.log('[lead] doorgestuurd naar ' + to);
 }
 
 // ================================================================
@@ -207,7 +257,7 @@ async function kvSet(key, value) {
   );
 }
 function defaultFor(key) {
-  return ['posts','categories','leads','newsletter','activity_log'].includes(key) ? [] : {};
+  return ['posts','categories','activity_log'].includes(key) ? [] : {};
 }
 
 // Publieke instellingen. Het meet-ID en de Calendly-link mogen in de HTML.
@@ -537,21 +587,29 @@ function findSeedPostMeta(html, slug) {
 }
 
 // ================================================================
-// LEAD NOTIFICATIE — naam + geldig e-mailadres of telefoonnummer.
-// Test en spam worden opgeslagen, maar niet naar info@ gemaild.
+// LEAD NOTIFICATIE: naam + geldig e-mailadres of telefoonnummer.
+// Geen lokale opslag. Echte inzendingen gaan direct per mail.
+// Test en spam worden niet gemaild en ook niet bewaard.
 // ================================================================
 function leadBody(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   return raw;
+}
+function mailFailure(code) {
+  console.error('[lead] mail mislukt: ' + (code || 'onbekend'));
+  return { http: 503, body: { ok: false, error: MAIL_FAIL_MSG } };
 }
 async function persistLead(body) {
   const classified = leadGuard.classify(body || {});
   if (!classified.ok) {
     return { http: 400, body: { error: classified.error, reason: classified.reason } };
   }
+  if (!classified.notify) {
+    console.log('[lead] stil afgehandeld zonder mail');
+    return { http: 200, body: { ok: true, status: classified.status, notified: false } };
+  }
   const n = classified.lead;
   const lead = {
-    id: 'lead_' + Date.now(),
     name:    n.name,
     phone:   n.phone,
     email:   n.email,
@@ -559,39 +617,34 @@ async function persistLead(body) {
     message: n.message,
     page:    n.page,
     createdAt: new Date().toISOString(),
-    status: classified.status,
-    flagReason: classified.reason === 'ok' ? undefined : classified.reason
+    status: classified.status
   };
+  const attachment = leadAttachment(body);
 
-  if (process.env.WHK_CAPTURE_LEADS === '1') capturedLeads.push(lead);
-  if (pool) {
-    const existing = await kvGet('leads');
-    const leads = existing ? JSON.parse(existing) : [];
-    leads.unshift(lead);
-    await kvSet('leads', JSON.stringify(leads));
+  try {
+    await sendLeadEmail(lead, attachment);
+  } catch (e) {
+    return mailFailure(e && e.code ? e.code : 'mail');
   }
 
-  if (classified.notify) {
-    await sendLeadEmail(lead);
-    const surface = await publicSurface();
-    const webhookUrl = surface.webhookUrl;
-    if (webhookUrl) {
-      fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'new_lead', lead })
-      }).catch(() => {});
-    }
-  } else {
-    console.log(`Lead ${lead.id} opgeslagen als ${lead.status} (${classified.reason}) — geen e-mail naar ${NOTIFICATION_EMAIL}`);
+  const surface = await publicSurface();
+  const webhookUrl = surface.webhookUrl;
+  if (webhookUrl) {
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'new_lead', lead: lead })
+    }).catch(function () {
+      console.error('[lead] webhook mislukt');
+    });
   }
 
-  return { http: 200, body: { ok: true, id: lead.id, status: lead.status, notified: !!classified.notify } };
+  return { http: 200, body: { ok: true, status: lead.status, notified: true } };
 }
 async function handleLeadPost(req, res) {
   try {
     const body = leadBody(req.body);
-    // Contact vóór opslag, vóór Resend en vóór het stille spam-antwoord.
+    // Contact vóór mail en vóór het stille spam-antwoord.
     // Een lege of onvolledige body is 400. Honeypot, tijdstempel en
     // rate limit blijven daarna gelden voor een volledige aanvraag.
     const classified = leadGuard.classify(body);
@@ -603,8 +656,8 @@ async function handleLeadPost(req, res) {
     const out = await persistLead(body);
     res.status(out.http).json(out.body);
   } catch (e) {
-    console.error('Lead notify fout:', e.message);
-    res.status(500).json({ error: e.message });
+    console.error('[lead] verwerken mislukt');
+    res.status(500).json({ ok: false, error: MAIL_FAIL_MSG });
   }
 }
 async function handleNewsletterPost(req, res) {
@@ -613,28 +666,39 @@ async function handleNewsletterPost(req, res) {
     const verdict = spamGuard.evaluate({ body: body, ip: spamGuard.clientIp(req) });
     if (verdict.spam) return res.status(200).json({ ok: true });
     const email = String(body.email || '').trim();
-    if (!email) return res.status(400).json({ error: 'E-mailadres is verplicht.' });
-    const row = { email: email, subscribedAt: new Date().toISOString() };
-    if (process.env.WHK_CAPTURE_LEADS === '1') capturedNewsletter.push(row);
-    if (pool) {
-      const existing = await kvGet('newsletter');
-      let list = [];
-      if (existing) {
-        try { list = JSON.parse(existing); } catch (e) { list = []; }
-      }
-      if (!Array.isArray(list)) list = [];
-      list.unshift(row);
-      await kvSet('newsletter', JSON.stringify(list));
+    if (!email || !leadGuard.isValidEmail(email)) {
+      return res.status(400).json({ error: 'E-mailadres is verplicht.' });
+    }
+    try {
+      await sendLeadEmail({
+        name: 'Nieuwsbriefaanmelding',
+        phone: '',
+        email: email,
+        source: 'newsletter',
+        message: 'Aanmelding voor de nieuwsbrief.',
+        page: '',
+        createdAt: new Date().toISOString()
+      }, null);
+    } catch (e) {
+      const fail = mailFailure(e && e.code ? e.code : 'mail');
+      return res.status(fail.http).json(fail.body);
     }
     res.status(200).json({ ok: true });
   } catch (e) {
-    console.error('Nieuwsbrief fout:', e.message);
-    res.status(500).json({ error: e.message });
+    console.error('[nieuwsbrief] verwerken mislukt');
+    res.status(500).json({ ok: false, error: MAIL_FAIL_MSG });
   }
+}
+function refuseLeadStore(req, res) {
+  res.status(410).json({ ok: false, stored: false, error: LEAD_STORE_GONE });
 }
 app.post('/api/lead/notify', handleLeadPost);
 app.post('/api/leads', handleLeadPost);
 app.post('/api/newsletter', handleNewsletterPost);
+app.get('/api/leads', auth, function (req, res) { res.json([]); });
+app.get('/api/newsletter', auth, function (req, res) { res.json([]); });
+app.put('/api/leads', auth, refuseLeadStore);
+app.put('/api/newsletter', auth, refuseLeadStore);
 
 const chatApi = require('./lib/chat-api');
 const whkAdvies = require('./lib/whk-advies');
@@ -656,7 +720,6 @@ app.get('/lib/vergelijkingstool.js', (req, res) => {
 // ================================================================
 const ENDPOINTS = [
   ['/api/posts','posts',true],['/api/categories','categories',true],
-  ['/api/leads','leads',false],['/api/newsletter','newsletter',false],
   ['/api/analytics/summary','analytics_summary',false],
   ['/api/analytics/calc_log','analytics_calc_log',false],
   ['/api/analytics/ab_cta','analytics_ab_cta',false],
@@ -711,7 +774,7 @@ const URL_META = {
   '/casestudies':                   { title: 'Praktijkcasussen WHK-besparing | Werkhervattingskas.nl', desc: 'Vijf geanonimiseerde casussen: van €9.800 tot €137.000 besparing per jaar.' },
   '/beschikking-uitleg':           { title: 'WHK-beschikking lezen (2026): loonsom, premie en toerekening', desc: 'Lees de WHK-beschikking stap voor stap: dagtekening, loonsom, WGA-premie en de bijlage met personen. Bezwaartermijn is 6 weken. Laat hem gratis controleren.' },
   '/vergelijking':                  { title: 'Matchvermogen vs. controller vs. arbodienst', desc: 'Eerlijke vergelijking: wie controleert uw WHK-beschikking het beste?' },
-  '/privacy':                       { title: 'Privacyverklaring | Werkhervattingskas.nl', desc: 'Hoe werkhervattingskas.nl omgaat met uw persoonsgegevens en AVG-rechten.' },
+  '/privacy':                       { title: 'Privacyverklaring | Werkhervattingskas.nl', desc: 'Hoe werkhervattingskas.nl omgaat met uw persoonsgegevens. Formulierinzendingen gaan per e-mail naar Matchvermogen en worden niet lokaal opgeslagen.' },
   '/quiz':                          { title: 'WHK-risicoscan | Werkhervattingskas.nl', desc: 'Doe de korte scan en ontdek in 2 minuten uw WHK-besparingspotentieel.' },
   '/besparingen':                   { title: 'Alle besparingsmogelijkheden | Werkhervattingskas.nl', desc: 'Compleet overzicht van alle WHK-besparingsroutes.' },
   '/lexicon':                       { title: 'WHK-lexicon | Werkhervattingskas.nl', desc: 'Begrippenlijst: WGA, IVA, no-riskpolis, LKV, loonsanctie uitgelegd in gewone taal.' },
@@ -1153,8 +1216,8 @@ app.get('/robots.txt', (req, res) => {
 // GEZONDHEIDSCHECK
 // ================================================================
 app.get('/health', async (req, res) => {
-  if (!pool) return res.json({ ok: true, db: 'not_configured', email: emailReady });
-  try { await pool.query('SELECT 1'); res.json({ ok: true, db: 'connected', email: emailReady }); }
+  if (!pool) return res.json({ ok: true, db: 'not_configured', email: emailReady() });
+  try { await pool.query('SELECT 1'); res.json({ ok: true, db: 'connected', email: emailReady() }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -1229,32 +1292,11 @@ whkAdvies.register(app, { persistLead: persistLead, spamGuard: spamGuard });
 // Catch-all
 app.get('*', (req, res) => serveNotFound(res));
 
-function markKnownTestLead() {
-  if (!pool) return Promise.resolve();
-  return markTestLead.markStoredLead(pool).then(function (out) {
-    if (out && out.error) {
-      console.error('Testlead markeren mislukt.');
-      return;
-    }
-    if (!out || !out.found) {
-      console.log('Testlead ' + markTestLead.LEAD_ID + ' staat niet in de database. Niets gewijzigd.');
-      return;
-    }
-    if (out.changed) console.log('Testlead ' + markTestLead.LEAD_ID + ' gemarkeerd als test.');
-    else console.log('Testlead ' + markTestLead.LEAD_ID + ' gevonden. Status niet gewijzigd.');
-  }).catch(function () {
-    console.error('Testlead markeren mislukt.');
-  });
-}
-
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`werkhervattingskas.nl v3.0 op poort ${PORT} | ${SITE_URL}`);
-    console.log(`E-mail: ${emailReady ? 'ACTIEF via Resend' : 'NIET geconfigureerd'}`);
-    markKnownTestLead();
+    console.log(`E-mail: ${emailReady() ? 'ACTIEF via Resend' : 'NIET geconfigureerd'}`);
   });
 }
 
-app.capturedLeads = capturedLeads;
-app.capturedNewsletter = capturedNewsletter;
 module.exports = app;

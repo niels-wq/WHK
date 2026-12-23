@@ -1,50 +1,27 @@
 'use strict';
 
 // Lege en onvolledige POSTs naar /api/leads en /api/lead/notify zijn 400.
-// Er wordt niets opgeslagen en Resend noch de webhook wordt aangeroepen.
-// Een volledige lead blijft 200. Ook daarbij gaat in deze test geen melding
-// uit: na de afwijzingen halen we de mailer uit.
+// Er wordt niets lokaal bewaard. Een volledige lead gaat per mail naar
+// info@matchvermogen.nl.
 
 var assert = require('assert');
 var http = require('http');
-var https = require('https');
 
 process.env.SPAM_HMAC_SECRET = 'lead-validatie-test-secret';
 process.env.JWT_SECRET = 'lead-validatie-jwt-secret';
 process.env.RESEND_API_KEY = 'test-resend-key';
 process.env.LEAD_WEBHOOK_URL = 'https://hooks.example.test/lead';
-process.env.WHK_CAPTURE_LEADS = '1';
 delete process.env.DATABASE_URL;
 delete process.env.ADMIN_PASSWORD;
+delete process.env.NOTIFICATION_EMAIL;
 
 var spamGuard = require('../lib/spam-guard');
 var mark = require('../lib/mark-test-lead');
+var mockResend = require('./mock-resend');
+var mailCalls = mockResend.install();
 var app = require('../server');
 
-var mailCalls = [];
 var webhookCalls = [];
-var origRequest = https.request;
-https.request = function (opts, cb) {
-  var host = opts && (opts.hostname || opts.host);
-  if (host === 'api.resend.com') {
-    mailCalls.push(host);
-    return {
-      on: function () { return this; },
-      write: function () { return this; },
-      end: function () {
-        var res = {
-          statusCode: 200,
-          on: function (ev, fn) {
-            if (ev === 'data' || ev === 'end') process.nextTick(function () { fn(''); });
-            return res;
-          }
-        };
-        if (typeof cb === 'function') cb(res);
-      }
-    };
-  }
-  return origRequest.apply(https, arguments);
-};
 global.fetch = function (url, opts) {
   webhookCalls.push(String(url));
   return Promise.resolve({ ok: true, status: 200 });
@@ -85,11 +62,6 @@ function geenMelding(before, label) {
   assert.strictEqual(webhookCalls.length, before.webhook, label + ': er ging een webhook uit');
 }
 
-function nietOpgeslagen(before, label) {
-  geenMelding(before, label);
-  assert.strictEqual(app.capturedLeads.length, before.leads, label + ': er is toch een lead opgeslagen');
-}
-
 function afgewezen(res, fout, label) {
   assert.strictEqual(res.status, 400, label + ' ' + res.text);
   assert.ok(res.json && typeof res.json.error === 'string', label + ' mist een foutmelding');
@@ -128,42 +100,43 @@ function post(urlPath, body, ip) {
   return request('POST', urlPath, body, { 'X-Forwarded-For': ip });
 }
 
+function laatsteMail() {
+  return mailCalls[mailCalls.length - 1];
+}
+
 var server = app.listen(0, '127.0.0.1', function () {
-  app.capturedLeads.length = 0;
-  var before = { mail: mailCalls.length, webhook: webhookCalls.length, leads: app.capturedLeads.length };
+  var before = { mail: mailCalls.length, webhook: webhookCalls.length };
   Promise.resolve()
     .then(function () { return post('/api/leads', {}, '203.0.113.40'); })
     .then(function (res) {
       afgewezen(res, 'Vul uw naam en een geldig e-mailadres of telefoonnummer in.', 'lege body /api/leads');
-      nietOpgeslagen(before, 'lege body /api/leads');
+      geenMelding(before, 'lege body /api/leads');
       return post('/api/lead/notify', {}, '203.0.113.41');
     })
     .then(function (res) {
       afgewezen(res, 'Vul uw naam en een geldig e-mailadres of telefoonnummer in.', 'lege body /api/lead/notify');
-      nietOpgeslagen(before, 'lege body /api/lead/notify');
+      geenMelding(before, 'lege body /api/lead/notify');
       return post('/api/leads', { name: 'Jan Jansen' }, '203.0.113.42');
     })
     .then(function (res) {
       afgewezen(res, 'Vul een geldig e-mailadres of telefoonnummer in.', 'alleen naam /api/leads');
-      nietOpgeslagen(before, 'alleen naam /api/leads');
+      geenMelding(before, 'alleen naam /api/leads');
       return post('/api/lead/notify', { name: 'Jan Jansen' }, '203.0.113.43');
     })
     .then(function (res) {
       afgewezen(res, 'Vul een geldig e-mailadres of telefoonnummer in.', 'alleen naam /api/lead/notify');
-      nietOpgeslagen(before, 'alleen naam /api/lead/notify');
+      geenMelding(before, 'alleen naam /api/lead/notify');
       return post('/api/leads', { name: 'Jan Jansen', email: 'geen-email' }, '203.0.113.44');
     })
     .then(function (res) {
       afgewezen(res, 'Vul een geldig e-mailadres of telefoonnummer in.', 'ongeldig e-mailadres');
-      nietOpgeslagen(before, 'ongeldig e-mailadres');
+      geenMelding(before, 'ongeldig e-mailadres');
       return post('/api/lead/notify', { name: 'Jan Jansen', phone: '12345' }, '203.0.113.45');
     })
     .then(function (res) {
       afgewezen(res, 'Vul een geldig e-mailadres of telefoonnummer in.', 'ongeldig telefoonnummer');
-      nietOpgeslagen(before, 'ongeldig telefoonnummer');
-      delete process.env.RESEND_API_KEY;
-      delete process.env.LEAD_WEBHOOK_URL;
-      before = { mail: mailCalls.length, webhook: webhookCalls.length, leads: app.capturedLeads.length };
+      geenMelding(before, 'ongeldig telefoonnummer');
+      before = { mail: mailCalls.length, webhook: webhookCalls.length };
       return post('/api/leads', {
         name: 'Marieke de Vries',
         phone: '06-51987432',
@@ -178,15 +151,12 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 200, res.text);
       assert.strictEqual(res.json.ok, true);
       assert.strictEqual(res.json.status, 'new');
-      assert.ok(res.json.id);
-      var opgeslagen = app.capturedLeads.filter(function (lead) {
-        return lead.email === 'marieke.validatie@acme-holding.nl';
-      });
-      assert.strictEqual(opgeslagen.length, 1, 'geldige lead is niet opgeslagen');
-      assert.strictEqual(opgeslagen[0].source, 'footer-form');
-      assert.strictEqual(opgeslagen[0].status, 'new');
-      geenMelding(before, 'geldige lead /api/leads');
-      before = { mail: mailCalls.length, webhook: webhookCalls.length, leads: app.capturedLeads.length };
+      assert.strictEqual(res.json.notified, true);
+      assert.strictEqual(mailCalls.length, before.mail + 1, 'geldige lead is niet gemaild');
+      assert.deepStrictEqual(laatsteMail().to, ['info@matchvermogen.nl']);
+      assert.ok(String(laatsteMail().html).indexOf('marieke.validatie@acme-holding.nl') !== -1);
+      assert.strictEqual(webhookCalls.length, before.webhook + 1, 'geldige lead stuurde geen webhook');
+      before = { mail: mailCalls.length, webhook: webhookCalls.length };
       return post('/api/lead/notify', {
         name: 'Petra Jansen',
         email: 'petra.validatie@acme.nl',
@@ -201,11 +171,9 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 200, res.text);
       assert.strictEqual(res.json.ok, true);
       assert.strictEqual(res.json.status, 'new');
-      var chat = app.capturedLeads.filter(function (lead) { return lead.source === 'chat-bericht'; });
-      assert.strictEqual(chat.length, 1, 'chat-bericht is niet opgeslagen');
-      assert.strictEqual(chat[0].email, 'petra.validatie@acme.nl');
-      geenMelding(before, 'geldige lead /api/lead/notify');
-      before = { mail: mailCalls.length, webhook: webhookCalls.length, leads: app.capturedLeads.length };
+      assert.strictEqual(mailCalls.length, before.mail + 1, 'chat-bericht is niet gemaild');
+      assert.ok(String(laatsteMail().html).indexOf('petra.validatie@acme.nl') !== -1);
+      before = { mail: mailCalls.length, webhook: webhookCalls.length };
       return post('/api/leads', {
         name: 'WHK-adviesaanvrager',
         email: 'jan.validatie@bedrijf.nl',
@@ -220,11 +188,8 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 200, res.text);
       assert.strictEqual(res.json.ok, true);
       assert.strictEqual(res.json.status, 'new');
-      var advies = app.capturedLeads.filter(function (lead) { return lead.source === 'whk-advies-generator'; });
-      assert.strictEqual(advies.length, 1, 'adviesvorm is niet opgeslagen');
-      assert.strictEqual(advies[0].email, 'jan.validatie@bedrijf.nl');
-      geenMelding(before, 'adviesvorm');
-      before = { mail: mailCalls.length, webhook: webhookCalls.length, leads: app.capturedLeads.length };
+      assert.strictEqual(mailCalls.length, before.mail + 1, 'adviesvorm is niet gemaild');
+      before = { mail: mailCalls.length, webhook: webhookCalls.length };
       return post('/api/leads', {
         name: 'Petra Jansen',
         email: 'petra.vergelijk@acme.nl',
@@ -239,11 +204,8 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 200, res.text);
       assert.strictEqual(res.json.ok, true);
       assert.strictEqual(res.json.status, 'new');
-      var tool = app.capturedLeads.filter(function (lead) { return lead.source === 'vergelijkingstool'; });
-      assert.strictEqual(tool.length, 1, 'vergelijkingstool is niet opgeslagen');
-      geenMelding(before, 'vergelijkingstool');
-      assert.strictEqual(mailCalls.length, 0, 'er ging een melding uit');
-      assert.strictEqual(webhookCalls.length, 0, 'er ging een webhook uit');
+      assert.strictEqual(mailCalls.length, before.mail + 1, 'vergelijkingstool is niet gemaild');
+      assert.strictEqual(app.capturedLeads, undefined, 'server houdt nog een leadbuffer bij');
       console.log('lead-validatie tests ok');
       server.close();
     })
