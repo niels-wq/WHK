@@ -7,14 +7,16 @@ var path = require('path');
 var SLEUTEL = 'test-key-not-real-whk-advies-9f3c';
 process.env.XAI_API_KEY = SLEUTEL;
 process.env.SPAM_HMAC_SECRET = 'whk-advies-test-secret';
-process.env.WHK_CAPTURE_LEADS = '1';
+process.env.RESEND_API_KEY = 'test-resend-key';
 delete process.env.DATABASE_URL;
-delete process.env.RESEND_API_KEY;
 delete process.env.LEAD_WEBHOOK_URL;
 delete process.env.XAI_API_BASE;
+delete process.env.NOTIFICATION_EMAIL;
 
 var spamGuard = require('../lib/spam-guard');
 var advies = require('../lib/whk-advies');
+var mockResend = require('./mock-resend');
+var mailCalls = mockResend.install();
 var app = require('../server');
 
 var logs = [];
@@ -119,7 +121,7 @@ function countH1(html) {
 }
 
 var server = app.listen(0, '127.0.0.1', function () {
-  var leadsBefore = app.capturedLeads.length;
+  var leadsBefore = mailCalls.length;
   Promise.resolve()
     .then(function () { return request('GET', '/whk-advies-generator'); })
     .then(function (res) {
@@ -196,7 +198,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.ok(llms.text.indexOf('https://werkhervattingskas.nl/whk-advies-generator') !== -1, 'llms url');
       assert.ok(llms.text.indexOf('WHK-adviesgenerator') !== -1, 'llms label');
       assert.ok(llms.text.indexOf('\u2014') === -1, 'llms streep');
-      leadsBefore = app.capturedLeads.length;
+      leadsBefore = mailCalls.length;
       return request('POST', '/api/whk-advies', geldig({ email: '', telefoon: '' }), { 'x-forwarded-for': '203.0.113.61' });
     })
     .then(function (res) {
@@ -205,7 +207,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.ok(/e-mailadres of telefoonnummer/i.test(res.json.error), res.json.error);
       assert.strictEqual(res.json.secties, undefined);
       assert.strictEqual(res.json.id, undefined);
-      assert.strictEqual(app.capturedLeads.length, leadsBefore, 'geen lead zonder contact');
+      assert.strictEqual(mailCalls.length, leadsBefore, 'geen lead zonder contact');
       assert.strictEqual(mockHits, 0, 'geen model zonder contact');
       return request('POST', '/api/whk-advies', geldig({ avg: false }), { 'x-forwarded-for': '203.0.113.64' });
     })
@@ -213,7 +215,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 400, 'zonder avg');
       assert.ok(/toestemming/i.test(res.json.error), res.json.error);
       assert.strictEqual(res.json.id, undefined);
-      assert.strictEqual(app.capturedLeads.length, leadsBefore, 'geen lead zonder avg');
+      assert.strictEqual(mailCalls.length, leadsBefore, 'geen lead zonder avg');
       return request('POST', '/api/whk-advies', geldig({
         premie: 'De premie steeg en de diagnose is depressie bij een medewerker volgens de brief.'
       }), { 'x-forwarded-for': '203.0.113.62' });
@@ -231,7 +233,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 400, 'bsn');
       assert.strictEqual(res.json.error, advies.MEDISCH_FOUT);
       assert.ok(res.text.indexOf('123456782') === -1, 'bsn niet terug');
-      assert.strictEqual(app.capturedLeads.length, leadsBefore, 'filter slaat niets op');
+      assert.strictEqual(mailCalls.length, leadsBefore, 'filter mailt niets');
       assert.strictEqual(mockHits, 0, 'filter roept het model niet aan');
       return request('POST', '/api/whk-advies', geldig({ website: 'https://spam.example' }), { 'x-forwarded-for': '203.0.113.70' });
     })
@@ -239,7 +241,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.status, 200, 'honeypot status');
       assert.strictEqual(res.json.ok, true);
       assert.strictEqual(res.json.id, undefined, 'honeypot geen rapport');
-      assert.strictEqual(app.capturedLeads.length, leadsBefore, 'honeypot geen lead');
+      assert.strictEqual(mailCalls.length, leadsBefore, 'honeypot geen lead');
       mockHits = 0;
       authKlopt = false;
       return request('POST', '/api/whk-advies', geldig(), { 'x-forwarded-for': '203.0.113.65' });
@@ -258,11 +260,11 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(authKlopt, true, 'server stuurt de sleutel alleen naar de api');
       assert.strictEqual(mockHits, 1);
       assert.ok(logs.join('\n').indexOf(SLEUTEL) === -1, 'sleutel in logs');
-      var lead = app.capturedLeads[app.capturedLeads.length - 1];
-      assert.strictEqual(lead.source, 'whk-advies-generator');
-      assert.strictEqual(lead.email, 'jan@bedrijf.nl');
-      assert.ok(lead.message.indexOf('Publiek verzekerd') !== -1);
-      assert.ok(/onbekend/i.test(lead.message) === false, 'mail zonder onbekend');
+      var leadMail = mailCalls[mailCalls.length - 1];
+      assert.deepStrictEqual(leadMail.to, ['info@matchvermogen.nl']);
+      assert.ok(String(leadMail.html).indexOf('jan@bedrijf.nl') !== -1);
+      assert.ok(String(leadMail.html).indexOf('Publiek verzekerd') !== -1);
+      assert.ok(/onbekend/i.test(String(leadMail.html)) === false, 'mail zonder onbekend');
       var id = res.json.id;
       return request('POST', '/api/whk-advies-pdf', { id: id });
     })
@@ -285,7 +287,7 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(res.json.fallback, true);
       assert.strictEqual(res.json.secties.length, 6);
       assert.strictEqual(res.json.disclaimer, advies.DISCLAIMER);
-      assert.ok(app.capturedLeads.some(function (lead) { return lead.email === 'piet@bedrijf.nl'; }), 'lead blijft bij fallback');
+      assert.ok(mailCalls.some(function (row) { return String(row.html).indexOf('piet@bedrijf.nl') !== -1; }), 'lead blijft bij fallback');
       var vorige = process.env.XAI_API_KEY;
       delete process.env.XAI_API_KEY;
       return request('POST', '/api/whk-advies', geldig({ email: 'klaar@bedrijf.nl' }), { 'x-forwarded-for': '203.0.113.67' })
@@ -298,7 +300,7 @@ var server = app.listen(0, '127.0.0.1', function () {
           assert.strictEqual(zonder.json.secties, undefined);
           assert.strictEqual(zonder.json.error, advies.GEEN_SLEUTEL);
           assert.ok(zonder.text.indexOf('XAI_API_KEY') === -1, 'env-naam niet naar de client');
-          assert.ok(app.capturedLeads.some(function (lead) { return lead.email === 'klaar@bedrijf.nl'; }), 'lead blijft zonder sleutel');
+          assert.ok(mailCalls.some(function (row) { return String(row.html).indexOf('klaar@bedrijf.nl') !== -1; }), 'lead blijft zonder sleutel');
           return request('GET', '/health');
         });
     })

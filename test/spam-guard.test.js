@@ -9,41 +9,19 @@ process.env.SPAM_HMAC_SECRET = 'unit-test-spam-secret';
 process.env.JWT_SECRET = 'unit-test-jwt-secret';
 process.env.RESEND_API_KEY = 'test-resend-key';
 process.env.LEAD_WEBHOOK_URL = 'https://hooks.example.test/lead';
-process.env.WHK_CAPTURE_LEADS = '1';
 delete process.env.DATABASE_URL;
 delete process.env.ADMIN_PASSWORD;
+delete process.env.NOTIFICATION_EMAIL;
 
 var spamGuard = require('../lib/spam-guard');
+var mockResend = require('./mock-resend');
+var mailPayloads = mockResend.install();
 var app = require('../server');
 
 var calls = [];
-var mailCalls = [];
 global.fetch = function (url, opts) {
   calls.push({ url: String(url), body: opts && opts.body });
   return Promise.resolve({ ok: true, status: 200 });
-};
-
-var origRequest = https.request;
-https.request = function (opts, cb) {
-  var host = opts && (opts.hostname || opts.host);
-  if (host === 'api.resend.com') {
-    mailCalls.push(host);
-    return {
-      on: function () { return this; },
-      write: function () { return this; },
-      end: function () {
-        var res = {
-          statusCode: 200,
-          on: function (ev, fn) {
-            if (ev === 'data' || ev === 'end') process.nextTick(fn);
-            return res;
-          }
-        };
-        if (typeof cb === 'function') cb(res);
-      }
-    };
-  }
-  return origRequest.apply(https, arguments);
 };
 
 function request(method, urlPath, body, headers) {
@@ -97,12 +75,11 @@ function assertSuccess(res) {
   assert.strictEqual(json.ok, true);
   assert.strictEqual(json.status, 'new');
   assert.strictEqual(json.notified, true);
-  assert.ok(json.id);
   return json;
 }
 
-function storedEmails() {
-  return app.capturedLeads.map(function (lead) { return lead.email; });
+function mailedHtml() {
+  return mailPayloads.map(function (row) { return String((row && row.html) || ''); }).join('\n');
 }
 
 var now = Date.now();
@@ -147,8 +124,6 @@ assert.ok(stamped.indexOf('name="whk_ts" value="' + signed + '"') !== -1);
 assert.ok(stamped.indexOf('id="whk-form-guard"') !== -1);
 
 spamGuard.reset();
-app.capturedLeads.length = 0;
-app.capturedNewsletter.length = 0;
 
 var server = app.listen(0, '127.0.0.1', function () {
   var before;
@@ -169,16 +144,15 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.ok(res.body.indexOf('unit-test-spam-secret') === -1, 'ondertekengeheim lekt in de HTML');
       var pageToken = (res.body.match(/name="whk_ts" value="([^"]+)"/) || [])[1];
       assert.ok(pageToken, 'geen whk_ts-waarde');
-      before = { calls: calls.length, mail: mailCalls.length, leads: app.capturedLeads.length };
+      before = { calls: calls.length, mail: mailPayloads.length };
       return postLead('marieke.page@acme-holding.nl', { whk_ts: pageToken }, '203.0.113.9');
     })
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls, 'verse paginatoken mag geen webhook sturen');
-      assert.strictEqual(mailCalls.length, before.mail);
-      assert.strictEqual(app.capturedLeads.length, before.leads);
+      assert.strictEqual(mailPayloads.length, before.mail);
       assert.ok(spamGuard.stats().too_fast >= 1);
-      before = { calls: calls.length, mail: mailCalls.length, leads: app.capturedLeads.length };
+      before = { calls: calls.length, mail: mailPayloads.length };
       return postLead('marieke.real@acme-holding.nl', { whk_ts: agedToken(5000), source: 'footer-form' }, '203.0.113.10');
     })
     .then(function (res) {
@@ -190,37 +164,38 @@ var server = app.listen(0, '127.0.0.1', function () {
       assert.strictEqual(posted.lead.email, 'marieke.real@acme-holding.nl');
       assert.strictEqual(posted.lead.name, 'Marieke de Vries');
       assert.strictEqual(posted.lead.source, 'footer-form');
-      assert.strictEqual(mailCalls.length, before.mail + 1, 'echte inzending moet mail sturen');
-      assert.ok(storedEmails().indexOf('marieke.real@acme-holding.nl') !== -1, 'echte inzending is niet opgeslagen');
-      before = { calls: calls.length, mail: mailCalls.length, leads: app.capturedLeads.length };
+      assert.strictEqual(mailPayloads.length, before.mail + 1, 'echte inzending moet mail sturen');
+      assert.deepStrictEqual(mailPayloads[mailPayloads.length - 1].to, ['info@matchvermogen.nl']);
+      assert.ok(mailedHtml().indexOf('marieke.real@acme-holding.nl') !== -1, 'echte inzending is niet gemaild');
+      before = { calls: calls.length, mail: mailPayloads.length };
       return postLead('marieke.hp@acme-holding.nl', { whk_ts: agedToken(5000), website: 'https://spam.example' }, '203.0.113.11');
     })
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls, 'honeypot stuurde een webhook');
-      assert.strictEqual(mailCalls.length, before.mail, 'honeypot stuurde mail');
-      assert.ok(storedEmails().indexOf('marieke.hp@acme-holding.nl') === -1, 'honeypot is opgeslagen');
+      assert.strictEqual(mailPayloads.length, before.mail, 'honeypot stuurde mail');
+      assert.ok(mailedHtml().indexOf('marieke.hp@acme-holding.nl') === -1, 'honeypot is gemaild');
       assert.ok(spamGuard.stats().honeypot >= 1);
-      before = { calls: calls.length, mail: mailCalls.length };
+      before = { calls: calls.length, mail: mailPayloads.length };
       return postLead('marieke.fast@acme-holding.nl', { whk_ts: agedToken(500) }, '203.0.113.12');
     })
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls, 'te snelle inzending stuurde een webhook');
-      assert.strictEqual(mailCalls.length, before.mail);
-      assert.ok(storedEmails().indexOf('marieke.fast@acme-holding.nl') === -1);
+      assert.strictEqual(mailPayloads.length, before.mail);
+      assert.ok(mailedHtml().indexOf('marieke.fast@acme-holding.nl') === -1);
       var bad = agedToken(5000);
       bad = bad.slice(0, -1) + (bad.slice(-1) === '0' ? '1' : '0');
-      before = { calls: calls.length, mail: mailCalls.length };
+      before = { calls: calls.length, mail: mailPayloads.length };
       return postLead('marieke.forge@acme-holding.nl', { whk_ts: bad }, '203.0.113.13');
     })
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls, 'vervalste tijdstempel stuurde een webhook');
-      assert.strictEqual(mailCalls.length, before.mail);
-      assert.ok(storedEmails().indexOf('marieke.forge@acme-holding.nl') === -1);
+      assert.strictEqual(mailPayloads.length, before.mail);
+      assert.ok(mailedHtml().indexOf('marieke.forge@acme-holding.nl') === -1);
       assert.ok(spamGuard.stats().invalid >= 1);
-      before = { calls: calls.length, mail: mailCalls.length, leads: app.capturedLeads.length };
+      before = { calls: calls.length, mail: mailPayloads.length };
       var chain = Promise.resolve();
       for (var n = 1; n <= 5; n++) {
         (function (n) {
@@ -233,16 +208,15 @@ var server = app.listen(0, '127.0.0.1', function () {
       }
       return chain.then(function () {
         assert.strictEqual(calls.length, before.calls + 5, 'vijf inzendingen binnen de limiet');
-        assert.strictEqual(mailCalls.length, before.mail + 5);
-        assert.strictEqual(app.capturedLeads.length, before.leads + 5);
+        assert.strictEqual(mailPayloads.length, before.mail + 5);
         return postLead('marieke.rate6@acme-holding.nl', { whk_ts: agedToken(5000) }, '203.0.113.20');
       });
     })
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls + 5, 'zesde inzending ging door de rate limit');
-      assert.strictEqual(mailCalls.length, before.mail + 5);
-      assert.ok(storedEmails().indexOf('marieke.rate6@acme-holding.nl') === -1);
+      assert.strictEqual(mailPayloads.length, before.mail + 5);
+      assert.ok(mailedHtml().indexOf('marieke.rate6@acme-holding.nl') === -1);
       assert.ok(spamGuard.stats().rate >= 1);
       return postLead('marieke.other@acme-holding.nl', {
         whk_ts: agedToken(5000)
@@ -251,8 +225,8 @@ var server = app.listen(0, '127.0.0.1', function () {
     .then(function (res) {
       assertSuccess(res);
       assert.strictEqual(calls.length, before.calls + 6, 'ander IP achter de proxy deelt de teller');
-      assert.ok(storedEmails().indexOf('marieke.other@acme-holding.nl') !== -1);
-      before = { news: app.capturedNewsletter.length, calls: calls.length };
+      assert.ok(mailedHtml().indexOf('marieke.other@acme-holding.nl') !== -1);
+      before = { mail: mailPayloads.length, calls: calls.length };
       return request('POST', '/api/newsletter', {
         email: 'nieuws@acme-holding.nl',
         whk_ts: agedToken(5000)
@@ -261,9 +235,11 @@ var server = app.listen(0, '127.0.0.1', function () {
     .then(function (res) {
       assert.strictEqual(res.status, 200, res.body);
       assert.strictEqual(JSON.parse(res.body).ok, true);
-      assert.strictEqual(app.capturedNewsletter.length, before.news + 1);
-      assert.strictEqual(app.capturedNewsletter[0].email, 'nieuws@acme-holding.nl');
+      assert.strictEqual(mailPayloads.length, before.mail + 1, 'nieuwsbrief is niet gemaild');
+      assert.ok(mailedHtml().indexOf('nieuws@acme-holding.nl') !== -1);
+      assert.deepStrictEqual(mailPayloads[mailPayloads.length - 1].to, ['info@matchvermogen.nl']);
       assert.strictEqual(calls.length, before.calls, 'nieuwsbrief mag geen lead-webhook sturen');
+      before = { mail: mailPayloads.length };
       return request('POST', '/api/newsletter', {
         email: 'spam-nieuws@acme-holding.nl',
         website: 'https://spam.example',
@@ -273,8 +249,8 @@ var server = app.listen(0, '127.0.0.1', function () {
     .then(function (res) {
       assert.strictEqual(res.status, 200, res.body);
       assert.strictEqual(JSON.parse(res.body).ok, true);
-      var emails = app.capturedNewsletter.map(function (row) { return row.email; });
-      assert.ok(emails.indexOf('spam-nieuws@acme-holding.nl') === -1, 'spam-nieuwsbrief is opgeslagen');
+      assert.strictEqual(mailPayloads.length, before.mail, 'spam-nieuwsbrief is gemaild');
+      assert.ok(mailedHtml().indexOf('spam-nieuws@acme-holding.nl') === -1, 'spam-nieuwsbrief is gemaild');
       return request('GET', '/whk_checklist.html');
     })
     .then(function (res) {

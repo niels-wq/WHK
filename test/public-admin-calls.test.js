@@ -13,10 +13,13 @@ var childProcess = require('child_process');
 var policy = require('../lib/public-request-policy');
 
 delete process.env.DATABASE_URL;
-delete process.env.RESEND_API_KEY;
+process.env.RESEND_API_KEY = 'test-resend-key';
 delete process.env.CHAT_WIDGET_ENABLED;
 delete process.env.XAI_API_KEY;
+delete process.env.NOTIFICATION_EMAIL;
 
+var mockResend = require('./mock-resend');
+mockResend.install();
 var app = require('../server');
 
 function request(method, urlPath, body) {

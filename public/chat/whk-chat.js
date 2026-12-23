@@ -447,7 +447,7 @@
       }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); }).then(function (res) {
         if (!res.ok || !res.data || !res.data.ok) {
           err.hidden = false;
-          err.textContent = (res.data && res.data.error) || 'Versturen lukte niet. Bel ' + (C.phoneDisplay || '085-0870307') + ' of app via WhatsApp.';
+          err.textContent = (res.data && res.data.error) || 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel ' + (C.phoneDisplay || '085-0870307') + '.';
           submit.disabled = false;
           return;
         }
@@ -456,7 +456,7 @@
         if (res.data.status !== 'spam') track('generate_lead', { method: 'chat', lead_source: 'chat_form' });
       }).catch(function () {
         err.hidden = false;
-        err.textContent = 'Versturen lukte niet. Bel ' + (C.phoneDisplay || '085-0870307') + ', mail ' + (C.email || 'info@werkhervattingskas.nl') + ', of app via WhatsApp.';
+        err.textContent = 'Uw aanvraag is niet aangekomen. Mail ons direct op info@matchvermogen.nl of bel ' + (C.phoneDisplay || '085-0870307') + '.';
         submit.disabled = false;
       });
     });

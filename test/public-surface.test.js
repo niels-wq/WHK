@@ -8,8 +8,11 @@ process.env.GA4_MEASUREMENT_ID = 'G-PUBLIC123';
 process.env.CALENDLY_URL = 'https://calendly.com/whk-test/intake';
 process.env.LEAD_WEBHOOK_URL = 'https://hooks.example.test/lead-secret-xyz';
 delete process.env.DATABASE_URL;
-delete process.env.RESEND_API_KEY;
+process.env.RESEND_API_KEY = 'test-resend-key';
+delete process.env.NOTIFICATION_EMAIL;
 
+var mockResend = require('./mock-resend');
+mockResend.install();
 var app = require('../server');
 
 function request(method, urlPath, body) {
