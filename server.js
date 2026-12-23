@@ -25,6 +25,7 @@ const FROM_EMAIL        = process.env.FROM_EMAIL        || 'noreply@werkhervatti
 const ARTICLES_DIR      = path.join(__dirname, 'content', 'articles');
 const leadGuard         = require('./lib/lead-guard');
 const spamGuard         = require('./lib/spam-guard');
+const airtable          = require('./lib/airtable');
 const routeHtml         = require('./lib/route-html');
 const blogImages        = require('./lib/blog-images');
 const securityHeaders   = require('./lib/security-headers');
@@ -157,7 +158,11 @@ function leadAttachment(body) {
   try { bytes = Buffer.from(content, 'base64').length; }
   catch (e) { return null; }
   if (!bytes || bytes > MAX_ATTACHMENT_BYTES) return null;
-  return { filename: rawName.slice(0, 120), content: content };
+  const contentType = airtable.inferContentType(
+    rawName,
+    src.attachmentContentType || src.contentType || src.attachmentType
+  );
+  return { filename: rawName.slice(0, 120), content: content, contentType: contentType };
 }
 
 async function sendLeadEmail(lead, attachment) {
@@ -627,6 +632,8 @@ async function persistLead(body) {
     return mailFailure(e && e.code ? e.code : 'mail');
   }
 
+  await airtable.writeAfterMail(lead, attachment);
+
   const surface = await publicSurface();
   const webhookUrl = surface.webhookUrl;
   if (webhookUrl) {
@@ -669,20 +676,22 @@ async function handleNewsletterPost(req, res) {
     if (!email || !leadGuard.isValidEmail(email)) {
       return res.status(400).json({ error: 'E-mailadres is verplicht.' });
     }
+    const newsletterLead = {
+      name: '',
+      phone: '',
+      email: email,
+      source: 'newsletter',
+      message: 'Aanmelding voor de nieuwsbrief.',
+      page: String(body.page || '').trim(),
+      createdAt: new Date().toISOString()
+    };
     try {
-      await sendLeadEmail({
-        name: 'Nieuwsbriefaanmelding',
-        phone: '',
-        email: email,
-        source: 'newsletter',
-        message: 'Aanmelding voor de nieuwsbrief.',
-        page: '',
-        createdAt: new Date().toISOString()
-      }, null);
+      await sendLeadEmail(Object.assign({}, newsletterLead, { name: 'Nieuwsbriefaanmelding' }), null);
     } catch (e) {
       const fail = mailFailure(e && e.code ? e.code : 'mail');
       return res.status(fail.http).json(fail.body);
     }
+    await airtable.writeAfterMail(newsletterLead, null);
     res.status(200).json({ ok: true });
   } catch (e) {
     console.error('[nieuwsbrief] verwerken mislukt');
@@ -1216,9 +1225,10 @@ app.get('/robots.txt', (req, res) => {
 // GEZONDHEIDSCHECK
 // ================================================================
 app.get('/health', async (req, res) => {
-  if (!pool) return res.json({ ok: true, db: 'not_configured', email: emailReady() });
-  try { await pool.query('SELECT 1'); res.json({ ok: true, db: 'connected', email: emailReady() }); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  const airtableReady = airtable.enabled();
+  if (!pool) return res.json({ ok: true, db: 'not_configured', email: emailReady(), airtable: airtableReady });
+  try { await pool.query('SELECT 1'); res.json({ ok: true, db: 'connected', email: emailReady(), airtable: airtableReady }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message, airtable: airtableReady }); }
 });
 
 app.get('/kennisbank', (req, res) => {
@@ -1296,6 +1306,7 @@ if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`werkhervattingskas.nl v3.0 op poort ${PORT} | ${SITE_URL}`);
     console.log(`E-mail: ${emailReady() ? 'ACTIEF via Resend' : 'NIET geconfigureerd'}`);
+    console.log(`Airtable: ${airtable.enabled() ? 'ACTIEF' : 'NIET geconfigureerd'}`);
   });
 }
 

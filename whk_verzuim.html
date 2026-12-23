@@ -8263,7 +8263,7 @@
       reader.onload = function(){
         var raw = String(reader.result || '');
         var comma = raw.indexOf(',');
-        sendUpload({ filename: name, content: comma === -1 ? raw : raw.slice(comma + 1) });
+        sendUpload({ filename: name, content: comma === -1 ? raw : raw.slice(comma + 1), contentType: file && file.type ? file.type : '' });
       };
       reader.onerror = function(){ sendUpload(null); };
       reader.readAsDataURL(file);
@@ -10881,6 +10881,7 @@
       if(attachment && attachment.filename && attachment.content){
         payload.attachmentFilename = attachment.filename;
         payload.attachmentContent = attachment.content;
+        if(attachment.contentType) payload.attachmentContentType = attachment.contentType;
       }
       var res = await fetch(BACKEND_URL + '/api/lead/notify', {
         method: 'POST',
