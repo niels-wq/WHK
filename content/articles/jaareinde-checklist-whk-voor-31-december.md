@@ -78,7 +78,7 @@ Als de brief binnen is, noteer je vier dingen. Daarna volstaat deze lijst. De di
 
 Ben je het oneens met de sector op de premiebrief, dan wijst het handboek bezwaar tegen de beschikking gedifferentieerde premie Whk af als route voor dat punt. Je maakt dan bezwaar tegen de beschikking sectoraansluiting, of je vraagt een nieuwe beoordeling van de sector. Dat staat in paragraaf 7.1.1 van het handboek. De stappen van een bezwaarschrift laat ik bij de bezwaarartikelen.
 
-Krijg je geen brief en ook geen adviesbrief met een voorlopig percentage, dan bel je de BelastingTelefoon: 0800-0543. Kun je het bezwaar niet meteen motiveren, dan kun je in het bezwaar vragen of je dat later mag doen.
+Krijg je geen brief en ook geen adviesbrief met een voorlopig percentage, dan bel je de BelastingTelefoon: 0800-0543. Kun je het bezwaar niet meteen motiveren, dan kun je in het bezwaar vragen of je dat later mag doen. De formele route daarvoor staat in [pro-forma bezwaar tegen de Whk-beschikking](/blog/pro-forma-bezwaar-whk-beschikking).
 
 Bron: [Wanneer hoort u meer over uw bezwaar? (Belastingdienst)](https://www.belastingdienst.nl/wps/wcm/connect/nl/bezwaar-en-beroep/content/wanneer-bericht-over-bezwaar) en [Hoe maak ik bezwaar? (Belastingdienst)](https://www.belastingdienst.nl/wps/wcm/connect/nl/bezwaar-en-beroep/content/eisen-bezwaar), geraadpleegd op 19 oktober 2026. Het telefoonnummer en de adviesbrief: Handboek Loonheffingen 2026, paragraaf 7.6.6.
 

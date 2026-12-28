@@ -26,7 +26,7 @@ Het landelijk gemiddelde WGA 2026 is **0,96%** (2027: **1,07%**). Bron: UWV / Be
 
 De beschikking noemt het percentage. De **specificatie instroomgegevens** noemt per persoon soort uitkering, periode en bedrag. Dat is het stuk dat je nodig hebt.
 
-Krijg je alleen het voorblad, vraag de specificatie **schriftelijk op bij het belastingkantoor dat op de beschikking staat**, niet bij het UWV-loket. Zet je e-mailadres erbij. De dienst stuurt ze vaak via beveiligde filetransfer. Opvragen kan tot enkele weken duren. Daarom: **pro-forma bezwaar** binnen de zes weken als de lijst nog onderweg is. Dat is een termijnbewaking, geen advies om altijd bezwaar te maken.
+Krijg je alleen het voorblad, vraag de specificatie **schriftelijk op bij het belastingkantoor dat op de beschikking staat**, niet bij het UWV-loket. Zet je e-mailadres erbij. De dienst stuurt ze vaak via beveiligde filetransfer. Opvragen kan tot enkele weken duren. Daarom: **pro-forma bezwaar** binnen de zes weken als de lijst nog onderweg is. Dat is een termijnbewaking, geen advies om altijd bezwaar te maken. Wat u minimaal in dat stuk zet, staat in [pro-forma bezwaar tegen de Whk-beschikking](/blog/pro-forma-bezwaar-whk-beschikking).
 
 Verwar dit stuk niet met een [UWV-correctiebericht](/blog/uwv-correctiebericht-vs-whk-beschikking-voorrang). Een UWV-brief past de brongegevens aan. Hij herschrijft het beschikkingspercentage niet vanzelf.
 
