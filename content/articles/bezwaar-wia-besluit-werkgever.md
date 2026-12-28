@@ -9,7 +9,7 @@ tags: Bezwaar & procedure, WIA, WGA
 
 Een werkgever kan bezwaar maken tegen een WIA-toekenning, en dat bezwaar kan de mate van arbeidsongeschiktheid verlagen of de uitkering laten eindigen. Tegen een weigering van de WIA strandt het beroep als een eigen procesbelang ontbreekt. De voorraad bij bezwaar en beroep loopt volgens de bijlage bij de kamerbrief op van iets meer dan 20.000 eind 2025 tot ongeveer 44.000 eind 2030. Een compleet bezwaar, binnen de termijn in de brief, is daarom het moment waarop een werkgever nog zelf een correctie kan vragen.
 
-Dit stuk is geen juridisch advies en geen oordeel over een dossier. De procedure, de termijn en het pro-forma bezwaar staan in [bezwaar maken bij het UWV](/blog/bezwaar-maken-bij-het-uwv).
+Dit stuk is geen juridisch advies en geen oordeel over een dossier. De procedure, de termijn en het pro-forma bezwaar staan in [bezwaar maken bij het UWV](/blog/bezwaar-maken-bij-het-uwv). Als de gronden nog niet klaar zijn en de termijn loopt, lees dan [pro-forma bezwaar bij WIA of Whk](/blog/pro-forma-bezwaar-wia-whk).
 
 Staat de uitkering al op de bijlage: doe de [Gratis WHK-beschikking check](https://werkhervattingskas.nl/) of vraag een controle aan via [WHK-beschikking controleren](https://werkhervattingskas.nl/diensten/whk-controle).
 
