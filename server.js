@@ -392,6 +392,11 @@ const PREMIE_2027_REDIRECTS = {
 function isRetiredPremieSlug(slug) {
   return Object.prototype.hasOwnProperty.call(PREMIE_2027_REDIRECTS, slug);
 }
+// Dubbele pro-forma-URL. De canonieke pagina is het week 53-artikel.
+const PRO_FORMA_CANONICAL = '/blog/pro-forma-bezwaar-whk-beschikking';
+const PRO_FORMA_REDIRECTS = {
+  'pro-forma-bezwaar-wia-whk': PRO_FORMA_CANONICAL
+};
 function inlineMd(s) {
   return String(s || '')
     .replace(/\[([^\]]+)\]\((https?:[^)]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
@@ -1002,6 +1007,11 @@ Object.keys(PREMIE_2027_REDIRECTS).forEach(function (slug) {
     res.redirect(301, PREMIE_2027_REDIRECTS[slug]);
   });
 });
+Object.keys(PRO_FORMA_REDIRECTS).forEach(function (slug) {
+  app.get('/blog/' + slug, function (req, res) {
+    res.redirect(301, PRO_FORMA_REDIRECTS[slug]);
+  });
+});
 
 app.get('/blog/:slug', async (req, res) => {
   const slug = req.params.slug;
@@ -1097,7 +1107,6 @@ app.get('/llms.txt', (req, res) => {
 - [Premieverhoging na een WGA-instroom](${u}/blog/whk-premieverhoging-na-een-wga-instroom-rekenvoorbeeld-mkb): rekenvoorbeeld voor een middelgroot mkb.
 - [Bezwaar maken bij het UWV](${u}/blog/bezwaar-maken-bij-het-uwv): termijn, stappen en wanneer een bezwaarschrift loont.
 - [Bezwaar WIA-besluit als werkgever](${u}/blog/bezwaar-wia-besluit-werkgever): wanneer bezwaar de mate verlaagt, en waar het procesbelang ophoudt.
-- [Pro-forma bezwaar WIA en Whk](${u}/blog/pro-forma-bezwaar-wia-whk): wanneer een voorlopig bezwaar de termijn openhoudt, wat er minimaal in moet, en wat geldt als de termijn dreigt te verlopen.
 - [Spoor 2 en bezwaar in 2026](${u}/blog/spoor-2-en-bezwaar-werkgever): waarom een foutieve WIA-instroom lang blijft staan, en wat de rechter van spoor 2 en van bezwaar vraagt.
 - [UWV herbeoordeling 2026](${u}/blog/uwv-herbeoordeling-2026): wanneer een herbeoordeling nog aan de orde is.
 - [WGA-lasten beheersen: herbeoordeling en urenbeperking](${u}/blog/wga-lasten-herbeoordeling-urenbeperking): twee uitspraken uit 2026 over een herbeoordeling op verzoek van de werkgever, de urenbeperking van 25 uur en het verschil tussen uitkering en Whk-premie.
